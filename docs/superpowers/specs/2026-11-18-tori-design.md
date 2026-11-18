@@ -18,6 +18,10 @@ User-supplied brand copy:
 - CTA: Let Tori proctor your next exam →
 - Campaign: Who’s watching your online exams? Meet Tori. She never blinks.
 
+## Visual identity and monitoring indicator
+
+Visual identity and interface concepts are recorded separately in `docs/ui-design.md`. The UI design is still being explored.
+
 ## Goals and boundaries
 
 - Classes use generated codes and immediate enrollment.

@@ -1,0 +1,87 @@
+# Guidance for contributors and agents
+
+## Purpose and current state
+
+Tori is a teacher/student online exam system with behavior monitoring through a required Chrome extension. Read this file before changing the workspace.
+
+At creation on 2026-11-18, this workspace contains documentation only and is not a Git repository. There are no installed dependencies, application commands, migrations, or tests. Inspect the current tree before acting; update these instructions as the implementation becomes real.
+
+## Read first
+
+1. [Documentation guide](docs/documentation-guide.md).
+2. [Approved version 1 design](docs/superpowers/specs/2026-11-18-tori-design.md).
+3. [Architecture](docs/architecture.md).
+4. [Decision history](docs/tori-decisions.md), when background is needed.
+
+The approved design governs product behavior. The architecture supplies proposed implementation structure; it does not expand approved scope. The older decision summary contains discovery questions that the approved design has already resolved. Follow the approved design on those points.
+
+Keep explicit user instructions and applicable higher-priority instructions in effect. For unresolved product conflicts, explain the specific conflict and obtain direction before making the dependent change. Routine implementation details can be settled within the approved scope and documented as technical decisions.
+
+## Approved boundaries
+
+- Target laptop Google Chrome, Manifest V3, and 30 simultaneous students as a capacity target to validate.
+- Use Next.js App Router, TypeScript, Tailwind CSS, and Supabase Auth/PostgreSQL. Pin compatible versions when scaffolding; no dependency versions are selected yet.
+- Support Student and Teacher roles only. A teacher manages their own classes; teacher self-registration grants no access to another teacher's data.
+- Require email verification. Monitoring uses the authenticated Tori identity; Google authorization for Forms responses is separate.
+- Class codes enroll immediately. Built-in quizzes support the six approved question types, manual review, grade release, retakes, and the highest finalized score.
+- Google Forms sessions are untimed monitoring only. Tori does not submit Forms, edit Forms, or own their grading.
+- Do not introduce webcam/microphone capture, screen recording, browsing-history collection, other-application content inspection, automatic cheating verdicts, live detailed reports, or administrator roles as version 1 features.
+- Use free tiers only. Do not introduce paid services, paid domains, trial-credit dependencies, or automatic billing upgrades. Recheck current provider conditions before deployment.
+
+## Rules that changes must preserve
+
+### Attempts and grading
+
+- Validate verified identity, role, class ownership/enrollment, publication, and attempt allowance on the server.
+- Reserve attempts atomically; allow one active attempt per student/activity. Reconnect resumes the same attempt.
+- Set and enforce built-in deadlines on the server. Reject late answer edits even if the deadline reconciliation job runs later.
+- Finalize submissions idempotently from server-saved answers. Retain late recovered drafts separately for teacher review; never silently replace submitted answers.
+- Keep completion, grading, grade release, monitoring, connectivity, and severity separate.
+- Pending manual/held points are not zero. Only finalized scores participate in highest-score grading. Students see scores only under the teacher's release policy.
+- Freeze the published grading context after the first attempt starts. Do not change point totals across that activity's attempts.
+
+### Monitoring and Forms
+
+- Bind events to the correct authenticated student, class, activity, attempt, and monitoring session.
+- A continuous departure of at least five seconds becomes critical. Brief departures remain recorded. Merge overlapping tab/window signals.
+- Connection interruption beyond 30 seconds flags a monitoring gap and allows the exam to continue. It does not independently make work incomplete or prove misconduct.
+- Record only observed behavior. Missing updates cannot identify whether the cause was an outage, disabled extension, closed browser, or sleeping laptop.
+- Preserve events across recoverable extension worker suspension; distinguish recovered local observations from unknown coverage. Browser events and client timestamps are not tamper-proof.
+- Reports become available to the owning teacher after monitoring ends. Active-session connection status is allowed; detailed live reporting is deferred.
+- Teacher closure records the critical **Unclosed session** event, preserves known submission status, and releases the active-attempt reservation atomically.
+- Forms verification requires authorized response access, verified identity matching, exclusion of historical/reused responses, and separate confirmed/incomplete/unconfirmed outcomes.
+- A Forms API failure is not evidence of non-submission. Follow the approved two-minute retry window, then require teacher review.
+
+### Security and privacy
+
+- Keep answer keys, Google provider credentials, and elevated Supabase credentials server-side and inaccessible to students/extensions.
+- Apply row-level security and server authorization together. Test teacher ownership and student isolation, including negative cases.
+- Never trust client-supplied role, score, deadline, ownership, or attempt state. User-editable metadata must not authorize privileged operations.
+- Validate extension pairing against the Tori origin and authenticated attempt. Origin checks alone do not authenticate a client.
+- Do not commit secrets, real student data, provider tokens, enrollment codes in use, or identifiable monitoring logs. Use synthetic fixtures.
+- Collect only attempt-related events. Follow the approved retention default: detailed events expire after 90 days; attempts/grades remain until class deletion, with summaries and expiry notes retained as appropriate.
+
+## Implementation organization
+
+The directory layout in [the architecture](docs/architecture.md#proposed-repository-layout) is proposed, not scaffolded. Keep shared request/event schemas free of server secrets, answer keys, browser-only APIs, and privileged database code.
+
+Store database schema, indexes, transaction functions, and access policies in versioned migrations. Put Google integrations and privileged operations in server-only modules. Validate external input at each trust boundary.
+
+Use focused modules and explicit state transitions. Prefer the smallest change that satisfies the task. Avoid speculative services and features outside the approved version 1 design.
+
+## Verification and handoff
+
+- Discover actual scripts from the package manifests when they exist. Do not invent commands or claim checks ran when they did not.
+- For documentation changes, check local links, diagram syntax where tooling is available, consistency with the approved design, and clear separation of proposed versus implemented behavior.
+- For implementation changes, run applicable type, lint, build, and focused behavior checks available in the repository. Explain any unavailable checks.
+- Exercise authorization with separate teacher/student identities; check forbidden access as well as allowed access.
+- Verify deadlines, concurrent starts, duplicate events/submissions, offline recovery, grade visibility, Forms uncertainty, and retention when touching those areas.
+- Test monitoring in real Chrome, including worker suspension and focus changes; unit tests alone cannot establish browser behavior.
+- Measure the 30-student load target before describing it as supported capacity.
+- Report what changed, what was verified, remaining limitations, and any supporting documents that need updates.
+
+## Documentation maintenance
+
+Update architecture/contracts when boundaries, data flows, or state transitions change. Keep a single authoritative home for each rule and link to it from summaries. Record substantial technical choices in an ADR once the ADR directory exists; record product scope changes in the product design/decision history with their status.
+
+Add real setup, environment-variable names, migration steps, and runnable checks after scaffolding. Keep credentials out of examples. Never mark a proposal, implementation step, test, or deployment complete without evidence.

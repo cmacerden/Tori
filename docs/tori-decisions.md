@@ -11,6 +11,7 @@ Status: Agreed requirements. The user approved the design in `docs/superpowers/s
 - Description: Behavior-aware online exam monitoring that deters cheating and protects integrity.
 - Hero: Meet Tori. She never blinks. Your always-on proctor for honest online exams.
 - Tone: Clear, friendly deterrence; avoid making exams feel intimidating.
+- Visual identity and interface concepts are recorded separately in `docs/ui-design.md`.
 
 ## Version 1 scope
 
