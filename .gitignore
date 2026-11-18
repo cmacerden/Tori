@@ -13,3 +13,5 @@ supabase/.branches/
 *.tsbuildinfo
 
 apps/web/public/welcome/
+
+**/next-env.d.ts

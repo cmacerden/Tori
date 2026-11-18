@@ -24,13 +24,16 @@
     "db:stop": "supabase stop",
     "db:reset": "node scripts/db-reset.mjs",
     "db:status": "supabase status",
-    "test:db": "vitest run --config vitest.db.config.ts"
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "db:syntax": "node scripts/check-sql.mjs",
+    "test:db:sql": "supabase test db"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@types/node": "24.19.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
+    "pgsql-parser": "18.3.5",
     "supabase": "3.2.0",
     "typescript": "5.9.3",
     "vitest": "5.1.1"

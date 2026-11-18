@@ -17,3 +17,6 @@ describe("registration", () => {
   const valid = { name: "Student A", email: "a@example.test", password: "a-long-test-password", role: "student" };
   it.each([{ ...valid, role: "admin" }, { ...valid, password: "short" }, { ...valid, name: " " }, { ...valid, email: "bad" }])("rejects invalid registration %j", input => expect(registrationSchema.safeParse(input).success).toBe(false));
 });
+it("does not misclassify a failed profile lookup as missing role setup", () => {
+  expect(() => resolveActor(verified, null, true)).toThrow("Profile lookup unavailable");
+});

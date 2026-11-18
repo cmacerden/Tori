@@ -1,3 +1,15 @@
+create extension if not exists pgcrypto with schema extensions;
+create table private.invite_secret (
+  id boolean primary key default true check (id),
+  secret bytea not null check (octet_length(secret) = 32)
+);
+alter table private.invite_secret enable row level security;
+insert into private.invite_secret values(true, extensions.gen_random_bytes(32));
+create function private.invite_digest(code text) returns text
+language sql stable security definer set search_path = '' as $$
+  select encode(extensions.hmac(convert_to(code, 'UTF8'), secret, 'sha256'), 'hex') from private.invite_secret where id
+$$;
+revoke all on function private.invite_digest(text) from public, anon, authenticated;
 create table public.classes (
   id uuid primary key default gen_random_uuid(),
   teacher_id uuid not null references public.profiles(id),
@@ -42,16 +54,17 @@ create policy visible_class on public.classes for select to authenticated using 
 create policy visible_membership on public.class_memberships for select to authenticated using (
   public.is_verified() and (student_id = auth.uid() or public.owns_class(class_id))
 );
-create function public.create_class(class_name text, code_digest text) returns uuid
+create function public.create_class(class_name text) returns table(class_id uuid, invite_code text)
 language plpgsql security definer set search_path = '' as $$
-declare result uuid;
+declare result uuid; generated_code text;
 begin
   if not public.is_verified() or not exists(select 1 from public.profiles where id = auth.uid() and role = 'teacher') then
     raise exception 'Teacher required' using errcode = '42501';
   end if;
   insert into public.classes(teacher_id, name) values(auth.uid(), btrim(class_name)) returning id into result;
-  insert into private.class_invite_codes(class_id, digest) values(result, code_digest);
-  return result;
+  generated_code := rtrim(translate(encode(extensions.gen_random_bytes(16), 'base64'), '+/', '-_'), '=');
+  insert into private.class_invite_codes(class_id, digest) values(result, private.invite_digest(generated_code));
+  return query select result, generated_code;
 end $$;
 create function public.edit_class(target uuid, class_name text) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -60,14 +73,17 @@ begin
   if not public.owns_class(target) then raise exception 'Class unavailable' using errcode = '42501'; end if;
   update public.classes set name = btrim(class_name) where id = target;
 end $$;
-create function public.rotate_class_code(target uuid, code_digest text) returns void
+create function public.rotate_class_code(target uuid) returns text
 language plpgsql security definer set search_path = '' as $$
+declare generated_code text;
 begin
   perform 1 from public.classes where id = target for update;
   if not public.owns_class(target) then raise exception 'Class unavailable' using errcode = '42501'; end if;
-  update private.class_invite_codes set digest = code_digest, rotated_at = now() where class_id = target;
+  generated_code := rtrim(translate(encode(extensions.gen_random_bytes(16), 'base64'), '+/', '-_'), '=');
+  update private.class_invite_codes set digest = private.invite_digest(generated_code), rotated_at = now() where class_id = target;
+  return generated_code;
 end $$;
-create function public.join_class(code_digest text) returns uuid
+create function public.join_class(invite_code text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare target uuid; rate_count integer;
 begin
@@ -80,11 +96,12 @@ begin
     window_start = case when private.enrollment_rate.window_start < clock_timestamp() - interval '1 minute' then clock_timestamp() else private.enrollment_rate.window_start end
   returning requests into rate_count;
   if rate_count > 10 then return null; end if;
-  select class_id into target from private.class_invite_codes c where c.digest = code_digest;
+  if invite_code is null or invite_code !~ '^[A-Za-z0-9_-]{22}$' then return null; end if;
+  select class_id into target from private.class_invite_codes c where c.digest = private.invite_digest(invite_code);
   if target is null then return null; end if;
   perform 1 from public.classes where id = target for update;
   -- Recheck after the lock: code rotation and enrollment serialize on this class.
-  if not exists(select 1 from private.class_invite_codes c where c.class_id = target and c.digest = code_digest) then return null; end if;
+  if not exists(select 1 from private.class_invite_codes c where c.class_id = target and c.digest = private.invite_digest(invite_code)) then return null; end if;
   insert into public.class_memberships(class_id, student_id) values(target, auth.uid()) on conflict do nothing;
   return target;
 end $$;
@@ -102,5 +119,5 @@ begin
   if not public.owns_class(target) then raise exception 'Class unavailable' using errcode = '42501'; end if;
   return query select p.id, p.display_name from public.profiles p join public.class_memberships m on m.student_id = p.id where m.class_id = target order by p.display_name;
 end $$;
-revoke all on function public.create_class(text,text), public.edit_class(uuid,text), public.rotate_class_code(uuid,text), public.join_class(text), public.remove_class_student(uuid,uuid), public.class_roster(uuid) from public, anon;
-grant execute on function public.create_class(text,text), public.edit_class(uuid,text), public.rotate_class_code(uuid,text), public.join_class(text), public.remove_class_student(uuid,uuid), public.class_roster(uuid) to authenticated;
+revoke all on function public.create_class(text), public.edit_class(uuid,text), public.rotate_class_code(uuid), public.join_class(text), public.remove_class_student(uuid,uuid), public.class_roster(uuid) from public, anon;
+grant execute on function public.create_class(text), public.edit_class(uuid,text), public.rotate_class_code(uuid), public.join_class(text), public.remove_class_student(uuid,uuid), public.class_roster(uuid) to authenticated;

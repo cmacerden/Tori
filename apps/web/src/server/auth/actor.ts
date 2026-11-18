@@ -7,8 +7,8 @@ export async function requireActor(role?: "teacher" | "student") {
   const db = await authClient();
   const { data: { user }, error } = await db.auth.getUser();
   if (error || !user || !user.email_confirmed_at) redirect("/login?notice=verify");
-  const { data: profile } = await db.from("profiles").select("id,role,display_name").eq("id", user.id).maybeSingle();
-  const actor = resolveActor(user, profile);
+  const { data: profile, error: profileError } = await db.from("profiles").select("id,role,display_name").eq("id", user.id).maybeSingle();
+  const actor = resolveActor(user, profile, !!profileError);
   if (!actor) redirect("/setup");
   if (role && actor.role !== role) redirect("/dashboard");
   return { actor, db };

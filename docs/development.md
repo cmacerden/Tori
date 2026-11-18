@@ -13,10 +13,9 @@ Status: Foundation code is in progress. Database and email flows require Docker 
 1. Run `npm ci` in the repository root.
 2. With Docker running, run `npm run db:start`, then `npm run db:status`.
 3. Copy `apps/web/.env.example` to `apps/web/.env.local`. Set the local publishable/anon key from the status output. Keep the URL and origin local.
-4. Generate a server secret: `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Put it in `CLASS_CODE_SECRET`; never commit it. Keep it stable or rotate every class code after changing it.
-5. Run `npm run db:reset` to apply migrations to local Supabase. This deletes local test data. The wrapper rejects nonlocal targets and extra arguments.
-6. Run `npm run dev`, then open http://127.0.0.1:3000.
-7. Register and open the local email inbox at http://127.0.0.1:54324. Verify in the same browser used to register, then log in and confirm your role.
+4. Run `npm run db:reset` to apply migrations to local Supabase. This deletes local test data. The wrapper rejects nonlocal targets and extra arguments.
+5. Run `npm run dev`, then open http://127.0.0.1:3000.
+6. Register and open the local email inbox at http://127.0.0.1:54324. Verify in the same browser used to register, then log in and confirm your role.
 
 Passwords need 12 characters. Verification remains enabled. Password reset links also arrive in the local inbox. No real mail is sent by the local inbox.
 
@@ -49,3 +48,8 @@ No extension, quiz engine, Google integration, hosted SMTP or deployed exam syst
 The existing welcome-site/dist files are the homepage source. Web predev/prebuild generates apps/web/public/welcome; do not edit that generated directory. The adapter adds account navigation while preserving the design and preview interactions. The homepage uses a Next rewrite to keep its styling separate from account/dashboard pages.
 
 If npm ci reports a locked native Windows module, stop this checkout's running dev/test server before retrying.
+Invite generation and HMAC verification run inside PostgreSQL using a private database-generated key. No application code secret is required. The private key must be preserved with database backups; replacing it invalidates outstanding class codes.
+
+Additional checks: npm run db:syntax parses statement syntax without Docker (not SQL function-body/RLS execution). After local startup/reset, run npm run test:db:sql for controlled authenticated-unverified and stored-digest replay tests, and npm run test:db for HTTP integration/recovery checks.
+
+The local Auth config requires the current password for password-authenticated password changes. Email recovery sessions may set a replacement. Both outcomes still require the live recovery test before accepting the account flow.

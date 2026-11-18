@@ -8,7 +8,8 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
   const db = await authClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user?.email_confirmed_at) redirect("/login?notice=verify");
-  const { data: profile } = await db.from("profiles").select("id").eq("id", user.id).maybeSingle();
+  const { data: profile, error: profileError } = await db.from("profiles").select("id").eq("id", user.id).maybeSingle();
+  if (profileError) throw new Error("Profile lookup unavailable");
   if (profile) redirect("/dashboard");
   const { notice } = await searchParams;
   const requested = roleSchema.safeParse(user.user_metadata.requested_role);

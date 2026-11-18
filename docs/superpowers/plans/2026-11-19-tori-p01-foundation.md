@@ -54,6 +54,6 @@ Use separate teacherA, teacherB, studentA, studentB and unverified fixtures. Doc
 
 ## Execution status
 
-Task 1 checks passed: clean install, 30 unit checks, four Chrome checks, typecheck, lint and build. The original welcome site is the homepage, linked to /login.
+Task 1 checks passed: clean install, 30 unit checks, five Chrome checks, typecheck, lint and build. The original welcome site is the homepage, linked to /login.
 
 Tasks 2–4 have source code but remain unchecked: live Supabase, verification/reset email, RLS/concurrency and authenticated class/accessibility flows still require Docker.

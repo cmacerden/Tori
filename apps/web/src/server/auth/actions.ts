@@ -1,4 +1,5 @@
 "use server";
+import { endSession } from "./session";
 import { redirect } from "next/navigation";
 import { loginSchema, passwordSchema, registrationSchema, profileSetupSchema } from "@tori/contracts";
 import { authClient, appOrigin, hasDatabaseConfig } from "../supabase";
@@ -25,8 +26,8 @@ export async function login(form: FormData) {
 }
 export async function logout() {
   const db = await authClient();
-  await db.auth.signOut();
-  redirect("/login");
+  const ended = await endSession(db.auth);
+  redirect(ended.error ? "/login?notice=local-logout" : "/login");
 }
 export async function requestReset(form: FormData) {
   configured();
@@ -45,8 +46,8 @@ export async function resetPassword(form: FormData) {
   if (!user?.email_confirmed_at) redirect("/login");
   const { error } = await db.auth.updateUser({ password: parsed.data });
   if (error) redirect("/reset-password?notice=failed");
-  await db.auth.signOut();
-  redirect("/login?notice=updated");
+  const ended = await endSession(db.auth);
+  redirect(ended.error ? "/login?notice=local-logout" : "/login?notice=updated");
 }
 export async function setupProfile(form: FormData) {
   configured();

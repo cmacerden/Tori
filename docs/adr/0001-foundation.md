@@ -12,6 +12,7 @@ Select 12-character minimum passwords, 128-bit invite codes with HMAC-SHA256 sto
 
 The local reset wrapper forces Supabase --local, rejects extra arguments and refuses nonlocal DATABASE_URL values. Integration fixtures separately restrict HTTP API targets to loopback port 54321.
 
-Costs: workspace scripts and two environments to maintain; changing the code secret requires rotating class codes; broader capacity, deployed quotas and Chrome monitoring still require later measurements.
+Costs: workspace scripts and two environments to maintain; replacing the private database key requires rotating class codes; broader capacity, deployed quotas and Chrome monitoring still require later measurements.
 
 Docker is absent on this machine. The user authorized writing code with database verification pending; no database-dependent task is marked complete.
+Review adjustment: generate codes and their private HMAC key in PostgreSQL, not through caller-supplied digest RPC parameters. This prevents digest replay and chosen weak codes without an elevated application key. Direct authenticated calls still enforce verified identity, role, ownership and rate limits.
