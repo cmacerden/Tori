@@ -4,7 +4,7 @@
 
 Tori is a teacher/student online exam system with behavior monitoring through a required Chrome extension. Read this file before changing the workspace.
 
-At creation on 2026-11-18, this workspace contains documentation only and is not a Git repository. There are no installed dependencies, application commands, migrations, or tests. Inspect the current tree before acting; update these instructions as the implementation becomes real.
+At inspection on 2026-11-19, this workspace contains documentation, implementation plans, and a standalone static `welcome-site` preview. Its hosting manifest records a private Sites project; this is not a deployment of the planned exam system. Git tracks the existing project on `main`, with `origin` pointing to https://github.com/cmacerden/Tori.git. Implementation is paused while the plans are committed. There are no installed application dependencies, application commands, migrations, or tests. Inspect the current tree before acting; update these instructions as the implementation becomes real.
 
 ## Read first
 
@@ -12,6 +12,7 @@ At creation on 2026-11-18, this workspace contains documentation only and is not
 2. [Approved version 1 design](docs/superpowers/specs/2026-11-18-tori-design.md).
 3. [Architecture](docs/architecture.md).
 4. [Decision history](docs/tori-decisions.md), when background is needed.
+5. [Implementation plan](docs/superpowers/plans/2026-11-19-tori-implementation.md) and the stage plan being executed. All steps are proposed and unchecked until implementation evidence exists; planned commands are not current workspace commands.
 
 The approved design governs product behavior. The architecture supplies proposed implementation structure; it does not expand approved scope. The older decision summary contains discovery questions that the approved design has already resolved. Follow the approved design on those points.
 

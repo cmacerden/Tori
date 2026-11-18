@@ -1,7 +1,9 @@
 # Tori system architecture
 
-Updated: 2026-11-18 (Asia/Singapore).  
-**Status:** Proposed implementation; no application code or infrastructure exists yet.  
+Updated: 2026-11-19 (Asia/Singapore).
+
+**Status:** Proposed exam-system implementation; a separate static welcome preview exists, but no connected exam application, database, or extension exists yet.
+
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 
 ## 1. System structure
@@ -223,3 +225,5 @@ Proposed only; choose compatible pinned versions/package tooling during scaffold
 | Real exams | Authorization isolation; grading/release; concurrent start/submit/close; deadlines; offline recovery; focus/sleep/worker behavior; both exam types at 30 simultaneous students. |
 
 Detailed product rules remain in the [approved design](superpowers/specs/2026-11-18-tori-design.md). Next specifications are listed in the [documentation guide](documentation-guide.md#recommended-documentation).
+
+Implementation is sequenced in the [version 1 implementation plan](superpowers/plans/2026-11-19-tori-implementation.md). Its proposed interfaces, numeric storage choices, pairing/recovery budgets, and verification gates must be recorded in their authoritative contracts/ADRs as they are implemented. The plans do not change this architecture's proposed status or verify the capacity target.

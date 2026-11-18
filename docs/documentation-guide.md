@@ -1,6 +1,6 @@
 # Tori documentation guide
 
-Updated: 2026-11-18 (Asia/Singapore).
+Updated: 2026-11-19 (Asia/Singapore).
 
 ## Reading order and authority
 
@@ -9,8 +9,11 @@ Updated: 2026-11-18 (Asia/Singapore).
 3. [System architecture](architecture.md): proposed technical structure implementing that design.
 4. [Agent guidance](../AGENTS.md): working rules for automated contributors.
 5. [Product decision history](tori-decisions.md): discovery context; consult the newer approved design where it resolves earlier open questions.
+6. [Version 1 implementation plan](superpowers/plans/2026-11-19-tori-implementation.md): inspected starting state, proposed file ownership/interfaces, and five sequenced executable stage plans. Technical planning choices do not expand product scope or establish implementation evidence.
 
 The architecture is a documentation deliverable, not evidence of a running system. New technical proposals are labeled. None of the recommended documents below exists yet; each path is a suggested destination, not a working link.
+
+The workspace also has a [standalone welcome-page preview](../welcome-site/README.md). It is a static visual reference with no connected account or exam features. Its hosting manifest does not establish application deployment readiness. The implementation plans preserve this preview and build the real application separately.
 
 ## Recommended documentation
 
