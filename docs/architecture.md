@@ -2,7 +2,7 @@
 
 Updated: 2026-11-19 (Asia/Singapore).
 
-**Status:** Proposed exam-system implementation; a separate static welcome preview exists, but no connected exam application, database, or extension exists yet.
+**Status:** Foundation application source and account/class migrations exist; live database verification is pending Docker. Exam, monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
 
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 
@@ -212,7 +212,7 @@ Tori/
   README.md
 ```
 
-Proposed only; choose compatible pinned versions/package tooling during scaffolding. Keep privileged server code out of client/extension imports.
+Web/contracts/Supabase paths now contain foundation source; exam and extension paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
 
 ## 8. Resolve before implementation/pilot
 

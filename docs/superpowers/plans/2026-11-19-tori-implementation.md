@@ -12,7 +12,7 @@
 
 ## Starting point
 
-The folder has documentation and a static welcome preview. The real app, database, extension and tests are not built. Git uses the existing GitHub `main` history. Preserve the preview; its hosted availability was not verified.
+The plan began with documentation and a static welcome preview. Foundation source and tests now exist; database verification is pending. Git preserves the existing GitHub main history. The preview is unchanged.
 
 ## Build in this order
 
@@ -48,4 +48,4 @@ Test cross-user access, concurrent transitions, offline/worker recovery, hidden 
 - Create actual scripts/setup/contracts during implementation; update README and AGENTS.md. Planned commands do not exist yet.
 - Use synthetic data. Verify real Chrome behavior, free email/hosting/jobs, deletion/restore and measured capacity before a pilot.
 
-All tasks remain unstarted. Review before implementation; Native execution is suggested because stages share database contracts.
+Stage 1 is in progress in an isolated worktree. Stages 2–5 remain unstarted. See [current progress](../../implementation-progress.md) before continuing.

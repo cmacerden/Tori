@@ -11,7 +11,7 @@ Updated: 2026-11-19 (Asia/Singapore).
 5. [Product decision history](tori-decisions.md): discovery context; consult the newer approved design where it resolves earlier open questions.
 6. [Version 1 implementation plan](superpowers/plans/2026-11-19-tori-implementation.md): inspected starting state, proposed file ownership/interfaces, and five sequenced executable stage plans. Technical planning choices do not expand product scope or establish implementation evidence.
 
-The architecture is a documentation deliverable, not evidence of a running system. New technical proposals are labeled. None of the recommended documents below exists yet; each path is a suggested destination, not a working link.
+The architecture is a documentation deliverable, not evidence of a running system. New technical proposals are labeled. Foundation setup, data/API/security notes and the first ADR now exist; the remaining entries below are proposed destinations.
 
 The workspace also has a [standalone welcome-page preview](../welcome-site/README.md). It is a static visual reference with no connected account or exam features. Its hosting manifest does not establish application deployment readiness. The implementation plans preserve this preview and build the real application separately.
 
@@ -45,3 +45,14 @@ The first four specifications provide the most value before parallel website and
 - **Responsibility:** the contributor changing a behavior updates its authoritative document in the same change. Assign a named maintainer when the team is formed; none is designated yet.
 
 Use short descriptive filenames, relative links, a status/date for design documents, and explicit **approved**, **proposed**, **implemented**, or **verified** wording. For ADRs, use sequential identifiers such as `0001-extension-pairing.md`; an ADR records a technical choice and does not grant approval for new product scope.
+
+## Foundation documents
+
+- [Implementation progress](implementation-progress.md)
+- [Development setup and checks](development.md)
+- [Data model and access](data-model.md)
+- [Server contracts](api-contracts.md)
+- [Security and privacy](security-and-privacy.md)
+- [ADR 0001](adr/0001-foundation.md)
+
+These describe source boundaries; pending live checks are listed in the progress document.

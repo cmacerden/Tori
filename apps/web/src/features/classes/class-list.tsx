@@ -1,0 +1,5 @@
+import Link from "next/link";
+export type ClassSummary = { id: string; name: string; created_at: string };
+export function ClassList({ classes, role }: { classes: ClassSummary[]; role: "teacher" | "student" }) {
+  return classes.length ? <div className="class-grid">{classes.map((item, index) => <Link href={"/" + role + "/classes/" + item.id} className="card class-card" key={item.id}><span className={"subject-mark accent-" + index % 4} aria-hidden="true">{item.name.slice(0, 1).toUpperCase()}</span><h3>{item.name}</h3><p className="muted">Open classroom <span aria-hidden="true">→</span></p></Link>)}</div> : <div className="card"><h3>{role === "teacher" ? "Your first class starts here." : "A place for your next chapter."}</h3><p>{role === "teacher" ? "Create a class, then share its code with your students." : "Use the code from your teacher to join a class."}</p></div>;
+}

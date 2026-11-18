@@ -20,7 +20,7 @@ Test forged roles, concurrent role setup, cross-teacher access, invalid/rotated 
 
 ## Tasks
 
-- [ ] **1. Set up the workspace.**
+- [x] **1. Set up the workspace.**
   - Create apps/web, packages/contracts, local Supabase, test runners, root scripts and lockfile. Inspect existing Git first.
   - Build the public page with Log in/Create account links, approved colors and compact owl.
   - Add secret/build ignores, an environment-variable example, synthetic fixtures and protection against wiping nonlocal databases.
@@ -51,3 +51,9 @@ Produce verified actor guards, enrollment/ownership services and safe API respon
 Use separate teacherA, teacherB, studentA, studentB and unverified fixtures. Document setup, data/access rules, API contracts, privacy and toolchain choices.
 
 **Done when:** fresh local setup, verification, class creation and isolated enrollment pass. Exams and hosted email are not ready yet.
+
+## Execution status
+
+Task 1 checks passed: clean install, 30 unit checks, four Chrome checks, typecheck, lint and build. The original welcome site is the homepage, linked to /login.
+
+Tasks 2–4 have source code but remain unchecked: live Supabase, verification/reset email, RLS/concurrency and authenticated class/accessibility flows still require Docker.

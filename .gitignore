@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+.env*
+!.env.example
+!.env.test.example
+.superpowers/
+supabase/.temp/
+supabase/.branches/
+*.tsbuildinfo
+
+apps/web/public/welcome/

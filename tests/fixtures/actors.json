@@ -1,0 +1,22 @@
+{
+  "teacherA": {
+    "email": "teacher-a@example.test",
+    "role": "teacher"
+  },
+  "teacherB": {
+    "email": "teacher-b@example.test",
+    "role": "teacher"
+  },
+  "studentA": {
+    "email": "student-a@example.test",
+    "role": "student"
+  },
+  "studentB": {
+    "email": "student-b@example.test",
+    "role": "student"
+  },
+  "unverified": {
+    "email": "unverified@example.test",
+    "role": null
+  }
+}

@@ -4,7 +4,7 @@
 
 Tori is a teacher/student online exam system with behavior monitoring through a required Chrome extension. Read this file before changing the workspace.
 
-At inspection on 2026-11-19, this workspace contains documentation, implementation plans, and a standalone static `welcome-site` preview. Its hosting manifest records a private Sites project; this is not a deployment of the planned exam system. Git tracks the existing project on `main`, with `origin` pointing to https://github.com/cmacerden/Tori.git. Implementation is paused while the plans are committed. There are no installed application dependencies, application commands, migrations, or tests. Inspect the current tree before acting; update these instructions as the implementation becomes real.
+As of 2026-11-19, foundation source exists in apps/web, packages/contracts and supabase/migrations. It includes public/account pages, role guards, classes and enrollment. Database/email/authenticated browser checks remain pending because Docker is unavailable. The original welcome-site preview is preserved. No exam engine, extension or Google integration exists yet. Inspect the tree and docs/implementation-progress.md before continuing.
 
 ## Read first
 
@@ -21,7 +21,7 @@ Keep explicit user instructions and applicable higher-priority instructions in e
 ## Approved boundaries
 
 - Target laptop Google Chrome, Manifest V3, and 30 simultaneous students as a capacity target to validate.
-- Use Next.js App Router, TypeScript, Tailwind CSS, and Supabase Auth/PostgreSQL. Pin compatible versions when scaffolding; no dependency versions are selected yet.
+- Use Next.js App Router, TypeScript, Tailwind CSS, and Supabase Auth/PostgreSQL. Use the pinned versions in package manifests and lockfile; see docs/development.md.
 - Support Student and Teacher roles only. A teacher manages their own classes; teacher self-registration grants no access to another teacher's data.
 - Require email verification. Monitoring uses the authenticated Tori identity; Google authorization for Forms responses is separate.
 - Class codes enroll immediately. Built-in quizzes support the six approved question types, manual review, grade release, retakes, and the highest finalized score.
@@ -64,7 +64,7 @@ Keep explicit user instructions and applicable higher-priority instructions in e
 
 ## Implementation organization
 
-The directory layout in [the architecture](docs/architecture.md#proposed-repository-layout) is proposed, not scaffolded. Keep shared request/event schemas free of server secrets, answer keys, browser-only APIs, and privileged database code.
+The web/contracts/Supabase foundation is scaffolded; extension and exam paths in [the architecture](docs/architecture.md#proposed-repository-layout) remain proposed. Keep shared request/event schemas free of server secrets, answer keys, browser-only APIs, and privileged database code.
 
 Store database schema, indexes, transaction functions, and access policies in versioned migrations. Put Google integrations and privileged operations in server-only modules. Validate external input at each trust boundary.
 

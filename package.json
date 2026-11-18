@@ -1,0 +1,38 @@
+{
+  "name": "tori",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@12.2.0",
+  "engines": {
+    "node": ">=24.0.0 <25",
+    "npm": ">=12 <13"
+  },
+  "workspaces": [
+    "apps/web",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @tori/web",
+    "build": "npm run build --workspace @tori/web",
+    "start": "npm run start --workspace @tori/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "node scripts/db-reset.mjs",
+    "db:status": "supabase status",
+    "test:db": "vitest run --config vitest.db.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.2",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "supabase": "3.2.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1"
+  }
+}

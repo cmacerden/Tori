@@ -1,0 +1,30 @@
+import { test, expect } from "@playwright/test";
+test("existing welcome site keeps its design and opens the real login page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Meet Tori.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("She never");
+  await expect(page.locator(".hero-owl")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create account", exact: true })).toHaveAttribute("href", "/register");
+  await page.getByRole("tab", { name: "I'm a student" }).click();
+  await expect(page.getByRole("heading", { name: "A clear place to do your best." })).toBeVisible();
+  await page.getByRole("tab", { name: "I'm a teacher" }).click();
+  await expect(page.getByRole("heading", { name: "Your class, without the clutter." })).toBeVisible();
+  await page.getByRole("link", { name: /Log in/ }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+});
+test("welcome navigation, preview and compact layout remain usable", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.getByRole("button", { name: /Let's meet your classroom/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Close preview" }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page.screenshot({ path: "test-results/welcome-desktop.png", fullPage: true });
+  await page.setViewportSize({ width: 640, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(page.getByRole("link", { name: /Log in/ })).toBeVisible();
+});
