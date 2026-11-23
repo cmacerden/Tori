@@ -1,7 +1,12 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(4);
+select plan(5);
+select ok(
+  not has_function_privilege('anon', 'public.rls_auto_enable()', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.rls_auto_enable()', 'EXECUTE'),
+  'RLS event trigger cannot be called through the Data API'
+);
 insert into auth.users(id, email, email_confirmed_at) values
 ('00000000-0000-0000-0000-000000000011','unverified@synthetic.test',null),
 ('00000000-0000-0000-0000-000000000012','teacher@synthetic.test',now()),

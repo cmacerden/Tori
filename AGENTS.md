@@ -4,7 +4,7 @@
 
 Tori is a teacher/student online exam system with behavior monitoring through a required Chrome extension. Read this file before changing the workspace.
 
-As of 2026-11-19, foundation source exists in apps/web, packages/contracts and supabase/migrations. It includes public/account pages, role guards, classes and enrollment. Database/email/authenticated browser checks remain pending because Docker is unavailable. The original welcome-site preview is preserved. No exam engine, extension or Google integration exists yet. Inspect the tree and docs/implementation-progress.md before continuing.
+As of 2026-11-24, foundation source exists in apps/web, packages/contracts and supabase/migrations. It includes public/account pages, role guards, classes and enrollment. Use hosted Supabase through its web dashboard; Docker is not required. Hosted migrations, database isolation, concurrency and authenticated dashboard checks passed. Password recovery remains broken: email arrives, but the link opens Login rather than the new-password form. Keep P01 Task 2 unchecked. Keep local test safety guards intact. The original welcome-site preview is preserved. Early Stage 2 contracts exist, but no usable exam engine, extension or Google integration exists yet. Inspect the tree and docs/implementation-progress.md before continuing.
 
 ## Read first
 
@@ -72,6 +72,8 @@ Use focused modules and explicit state transitions. Prefer the smallest change t
 
 ## Verification and handoff
 
+- Track completion in phase plans by changing existing task checkboxes from `[ ]` to `[x]` once all required checks pass. Do not add progress paragraphs or status tables to plan files. Keep partial evidence, test results and commentary in docs/implementation-progress.md or the appropriate progress document. Apply this to every phase.
+- In every phase, when asking the user to test, provide a short interactive checklist that lets them report each result and comment. Use the available interactive input tool when possible; if unavailable, provide a numbered reply format and do not rely on unclickable Markdown checkboxes. Record only results the user confirms, distinguishing them from agent-run checks.
 - Discover actual scripts from the package manifests when they exist. Do not invent commands or claim checks ran when they did not.
 - For documentation changes, check local links, diagram syntax where tooling is available, consistency with the approved design, and clear separation of proposed versus implemented behavior.
 - For implementation changes, run applicable type, lint, build, and focused behavior checks available in the repository. Explain any unavailable checks.

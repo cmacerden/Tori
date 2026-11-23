@@ -6,15 +6,15 @@ Tori is a teacher/student exam system with built-in quizzes and untimed Google F
 
 ## Current status
 
-Foundation source is in progress: public/account pages, class dashboards, server guards and database migrations. Database and authenticated browser verification are pending Docker. Exams, monitoring, Google integration and deployment are not built.
+Foundation source is in progress: public/account pages, class dashboards, server guards and database migrations. Hosted Supabase connection and database/email/browser verification are pending. Exams, monitoring, Google integration and deployment are not built.
 
 The original [welcome preview](welcome-site/README.md) is preserved. It is separate from the application.
 
 ## Develop
 
-Use Node 24, npm 12, installed Chrome and Docker Desktop. Run `npm ci`, then follow the [local setup guide](docs/development.md) to configure Supabase and run `npm run dev`.
+Use Node 24, npm 12, installed Chrome and a Supabase Free development project. Docker is not required. Run `npm ci`, then follow the [setup guide](docs/development.md) to configure Supabase and run `npm run dev`.
 
-Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:e2e`. Database checks: `npm run test:db` after local services and test keys are configured.
+Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:e2e`. Hosted database checks need the development-project workflow in that guide; existing fixture tests remain local-only.
 
 ## Documents
 

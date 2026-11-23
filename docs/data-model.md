@@ -1,6 +1,6 @@
 # Foundation data and access
 
-Status: Migration source exists; live PostgreSQL/RLS verification is pending Docker.
+Status: Migration source exists; hosted PostgreSQL/RLS verification is pending.
 
 | Table | Purpose | Read | Write |
 | --- | --- | --- | --- |

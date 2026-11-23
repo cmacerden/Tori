@@ -16,3 +16,4 @@ Costs: workspace scripts and two environments to maintain; replacing the private
 
 Docker is absent on this machine. The user authorized writing code with database verification pending; no database-dependent task is marked complete.
 Review adjustment: generate codes and their private HMAC key in PostgreSQL, not through caller-supplied digest RPC parameters. This prevents digest replay and chosen weak codes without an elevated application key. Direct authenticated calls still enforce verified identity, role, ownership and rate limits.
+Superseded setup decision: [ADR 0002](0002-hosted-supabase.md), 2026-11-20. Use the hosted dashboard workflow; Docker is not required.

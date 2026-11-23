@@ -20,7 +20,7 @@ Test grading edge cases, key leaks, concurrent starts, deadline/save/submit/clos
 
 ## Tasks
 
-- [ ] **1. Define questions and grading.**
+- [x] **1. Define questions and grading.**
   - Add safe quiz/attempt/grade contracts and private server/grading modules.
   - Support multiple choice, true/false, short text, long text, fill-in blanks and matching.
   - Nontext defaults to 1 point; text points must be set. Short text/blanks ignore case and extra whitespace; punctuation/accents matter. Multiple blanks/matching earn full points only when entirely correct.

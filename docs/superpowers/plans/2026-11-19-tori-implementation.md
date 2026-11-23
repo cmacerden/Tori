@@ -12,7 +12,7 @@
 
 ## Starting point
 
-The plan began with documentation and a static welcome preview. Foundation source and tests now exist; database verification is pending. Git preserves the existing GitHub main history. The preview is unchanged.
+The plan began with documentation and a static welcome preview. Foundation source, tests and hosted Supabase configuration now exist; full hosted database verification is pending. Git preserves the existing GitHub main history. The preview is unchanged.
 
 ## Build in this order
 
@@ -48,4 +48,4 @@ Test cross-user access, concurrent transitions, offline/worker recovery, hidden 
 - Create actual scripts/setup/contracts during implementation; update README and AGENTS.md. Planned commands do not exist yet.
 - Use synthetic data. Verify real Chrome behavior, free email/hosting/jobs, deletion/restore and measured capacity before a pilot.
 
-Stage 1 is in progress in an isolated worktree. Stages 2–5 remain unstarted. See [current progress](../../implementation-progress.md) before continuing.
+Stage 1 remains open for password recovery. The user chose to resume Stage 2; Task 1 is checked and Task 2 is in progress. See [current progress](../../implementation-progress.md) before continuing.

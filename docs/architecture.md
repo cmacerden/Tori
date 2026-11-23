@@ -2,7 +2,7 @@
 
 Updated: 2026-11-19 (Asia/Singapore).
 
-**Status:** Foundation application source and account/class migrations exist; live database verification is pending Docker. Exam, monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
+**Status:** Foundation application source and account/class migrations exist; hosted Supabase connection and database verification are pending; Docker is not required. Exam, monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
 
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 

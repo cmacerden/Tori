@@ -1,5 +1,6 @@
 "use server";
 import { endSession } from "./session";
+import { createClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { loginSchema, passwordSchema, registrationSchema, profileSetupSchema } from "@tori/contracts";
 import { authClient, appOrigin, hasDatabaseConfig } from "../supabase";
@@ -33,7 +34,12 @@ export async function requestReset(form: FormData) {
   configured();
   const parsed = loginSchema.shape.email.safeParse(form.get("email"));
   if (!parsed.success) redirect("/forgot-password?notice=invalid");
-  const db = await authClient();
+  // A recovery link may be opened in a different browser from the request.
+  // Implicit recovery returns tokens in the fragment, avoiding a PKCE verifier
+  // tied to the requesting browser. The callback stores the session in cookies.
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false },
+  });
   await db.auth.resetPasswordForEmail(parsed.data, { redirectTo: appOrigin() + "/auth/callback?next=/reset-password" });
   redirect("/forgot-password?notice=reset");
 }
