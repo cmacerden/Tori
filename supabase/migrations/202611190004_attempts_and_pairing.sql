@@ -1,5 +1,6 @@
 -- Stage 2 reserves attempts. Stage 3 must issue readiness after authenticated
 -- extension pairing; no application or Data API path can mint it yet.
+begin;
 create table private.extension_readiness (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references public.profiles(id),
@@ -58,7 +59,7 @@ create function public.start_quiz_attempt(target_class uuid, target_activity uui
 language plpgsql security definer set search_path = '' as $$
 declare activity public.activities; active_attempt public.attempts; existing_session uuid;
   ready private.extension_readiness; published public.quiz_versions;
-  current_time timestamptz; next_number integer; duration integer; limit_count integer;
+  server_now timestamptz; next_number integer; duration integer; limit_count integer;
 begin
   -- Same lock order as publication and closure. Removal also locks class.
   perform 1 from public.classes where id = target_class for update;
@@ -69,24 +70,24 @@ begin
     select 1 from public.class_memberships where class_id = target_class and student_id = auth.uid()
   ) then raise exception 'Exam unavailable' using errcode = '42501'; end if;
 
-  current_time := clock_timestamp();
+  server_now := clock_timestamp();
   select * into ready from private.extension_readiness where id = readiness for update;
   if not found or ready.student_id <> auth.uid() or ready.activity_id <> target_activity or
-    ready.consumed_at is not null or ready.issued_at > current_time or
-    ready.last_contact_at < current_time - interval '20 seconds' or
-    ready.last_contact_at > current_time or ready.expires_at <= current_time then
+    ready.consumed_at is not null or ready.issued_at > server_now or
+    ready.last_contact_at < server_now - interval '20 seconds' or
+    ready.last_contact_at > server_now or ready.expires_at <= server_now then
     raise exception 'Connected extension readiness required' using errcode = '42501';
   end if;
 
   select * into active_attempt from public.attempts
     where activity_id = target_activity and student_id = auth.uid() and state = 'in_progress';
   if found then
-    if active_attempt.deadline_at is not null and active_attempt.deadline_at <= current_time then
+    if active_attempt.deadline_at is not null and active_attempt.deadline_at <= server_now then
       raise exception 'Attempt deadline elapsed' using errcode = '55000'; end if;
     select id into existing_session from public.monitoring_sessions where attempt_id = active_attempt.id and state = 'active';
     if existing_session is null then raise exception 'Monitoring session unavailable' using errcode = '55000'; end if;
     select * into published from public.quiz_versions where id = active_attempt.version_id;
-    update private.extension_readiness set consumed_at = current_time where id = readiness;
+    update private.extension_readiness set consumed_at = server_now where id = readiness;
     return jsonb_build_object('attemptId',active_attempt.id,'monitoringSessionId',existing_session,
       'versionId',active_attempt.version_id,'attemptNumber',active_attempt.attempt_number,'resumed',true,
       'startedAt',active_attempt.started_at,'deadlineAt',active_attempt.deadline_at,'snapshot',published.public_snapshot);
@@ -102,13 +103,13 @@ begin
     where activity_id = target_activity and student_id = auth.uid();
   if next_number > limit_count then raise exception 'Attempt limit reached' using errcode = '55000'; end if;
   insert into public.attempts(class_id,activity_id,student_id,version_id,attempt_number,started_at,deadline_at)
-    values(target_class,target_activity,auth.uid(),published.id,next_number,current_time,
-      case when duration is null then null else current_time + make_interval(mins => duration) end)
+    values(target_class,target_activity,auth.uid(),published.id,next_number,server_now,
+      case when duration is null then null else server_now + make_interval(mins => duration) end)
     returning * into active_attempt;
   insert into public.monitoring_sessions(attempt_id,started_at,last_contact_at)
-    values(active_attempt.id,current_time,ready.last_contact_at) returning id into existing_session;
-  update private.extension_readiness set consumed_at = current_time where id = readiness;
-  update public.activities set first_started_at = coalesce(first_started_at,current_time) where id = target_activity;
+    values(active_attempt.id,server_now,ready.last_contact_at) returning id into existing_session;
+  update private.extension_readiness set consumed_at = server_now where id = readiness;
+  update public.activities set first_started_at = coalesce(first_started_at,server_now) where id = target_activity;
   return jsonb_build_object('attemptId',active_attempt.id,'monitoringSessionId',existing_session,
     'versionId',active_attempt.version_id,'attemptNumber',active_attempt.attempt_number,'resumed',false,
     'startedAt',active_attempt.started_at,'deadlineAt',active_attempt.deadline_at,'snapshot',published.public_snapshot);
@@ -125,3 +126,4 @@ begin
     raise exception 'End active attempts before removing this student' using errcode = '55000'; end if;
   delete from public.class_memberships where class_id = target and student_id = student;
 end $$;
+commit;

@@ -1,6 +1,6 @@
 # Foundation data and access
 
-Status: Foundation and quiz-publication schema implemented and hosted PostgreSQL/RLS checks passed. Task 3 attempt tables and reservation transaction are written locally but not applied or behavior-tested on hosted PostgreSQL. Grades and monitoring ingestion remain proposed.
+Status: Foundation and quiz-publication schema implemented and hosted PostgreSQL/RLS checks passed. Task 3 attempt schema and reservation transaction are applied to hosted PostgreSQL and passed the rollback-only single-start/RLS check. Concurrent-start and publication-race checks remain open. Grades and monitoring ingestion remain proposed.
 
 | Table | Purpose | Read | Write |
 | --- | --- | --- | --- |
@@ -14,6 +14,9 @@ Status: Foundation and quiz-publication schema implemented and hosted PostgreSQL
 | private.quiz_drafts | Incomplete form fields, including teacher-entered answers | Owning verified teacher through draft RPC only | Atomic save/publication |
 | public.quiz_versions | Immutable public snapshots, unique activity/revision and activity/version pairs | Owning verified teacher; future student access must bind an attempt | Atomic publication only |
 | private.quiz_version_keys | Private keys, one row per immutable version | No table/API access | Atomic publication only |
+| private.extension_readiness | One-use student/activity readiness, reserved for Stage 3 pairing | No table/API access | Future authenticated pairing issuer; synthetic rollback fixtures only for now |
+| public.attempts | Reserved version, attempt number and server deadline | Own verified student or owning teacher | Atomic start/future finalization transactions |
+| public.monitoring_sessions | One session per attempt and contact state | Own verified student or owning teacher | Atomic start/future monitoring transitions |
 
 All tables have RLS. Public tables expose SELECT only; mutations use narrow security-definer functions with an empty search path and explicit authorization. No privileges derive from editable auth metadata.
 
@@ -29,4 +32,4 @@ Class deletion cascades activities, drafts, versions and keys. The activity's co
 
 Saving an incomplete draft does not change an existing publication. Publishing validates all question/key shapes and writes the draft, version, key and current pointer atomically. Expected revisions reject stale writes with `PT409`. The class-then-activity lock order must also govern future starts. After `first_started_at` is set, saving and publishing fail; copy creates a fresh draft. Closing is idempotent and preserves the publication. See [ADR 0003](adr/0003-quiz-publication.md).
 
-The Task 3 migration proposes `private.extension_readiness` as a one-use record bound to student and activity, with contact within 20 seconds and expiry within 60 seconds. Stage 3 must issue it after authenticated extension pairing; no production issuer exists in this slice. `public.start_quiz_attempt` locks class then activity, validates the stored student role and membership, consumes current readiness, reserves the published version and server timestamp/deadline, and creates one monitoring session. Its resume path uses the original version and deadline even after closure. A partial unique index permits one active attempt per student/activity. `remove_class_student` rejects removal with an active class attempt. These are unverified proposals until hosted migration and transaction checks pass. Students cannot fetch version rows directly; the start RPC returns only the reserved public snapshot. Grades do not exist yet.
+The Task 3 migration implements `private.extension_readiness` as a one-use record bound to student and activity, with contact within 20 seconds and expiry within 60 seconds. Stage 3 must issue it after authenticated extension pairing; no production issuer exists in this slice. `public.start_quiz_attempt` locks class then activity, validates the stored student role and membership, consumes current readiness, reserves the published version and server timestamp/deadline, and creates one monitoring session. Its resume path uses the original version and deadline even after closure. A partial unique index permits one active attempt per student/activity. `remove_class_student` rejects removal with an active class attempt. Hosted single-start and RLS checks passed; 10-way concurrency and start/publication races remain unverified. Students cannot fetch version rows directly; the start RPC returns only the reserved public snapshot. Grades do not exist yet.
