@@ -39,7 +39,7 @@ Test grading edge cases, key leaks, concurrent starts, deadline/save/submit/clos
   - Reconnect resumes the same attempt, even after activity closure. Block student removal while class attempts are active.
   - **Check:** 10 simultaneous starts at limit 1 produce one attempt; wrong/stale readiness fails; each student gets full duration; start/republish races preserve context. Test: attempt-start.test.ts. Fake readiness exists only in local test fixtures.
 
-- [ ] **4. Save and finalize safely.**
+- [x] **4. Save and finalize safely.**
   - Add revisioned save, submit, untimed stop, recovered-draft and teacher-close APIs; 202611190005_answer_finalization.sql.
   - One locked transition handles submission, timeout and closure. Reject edits at/after deadline even when jobs run late. Finalize saved answers including blanks.
   - Keep late drafts separate for explicit review. Untimed stop/teacher-ended unsubmitted work is incomplete without auto-grading. Reject timed student-stop requests.
