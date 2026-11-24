@@ -64,3 +64,21 @@ node tests/hosted/quiz-publication.mjs
 The opt-in tests validate project/fixture markers. The concurrency probe uses the synthetic teacher's normal session and permits five bounded writes in the synthetic class; it does not use elevated credentials. Chrome traces are disabled for the authenticated quiz file. If testing on another local port, set `TORI_E2E_BASE_URL` to that running server's URL.
 
 After testing, apply the generated cleanup SQL, confirm its remaining-user count is zero, and remove the generated fixture/seed files before preparing another fixture. Cleanup is restricted to the generated class and user IDs, plus the unique synthetic email suffix. Keep local reset/HTTP fixture safeguards unchanged.
+
+## Attempt reservation checks
+
+Attempt reservation needs a synthetic published activity and one-use readiness rows, which only privileged SQL can create:
+
+```powershell
+$env:TORI_HOSTED_TEST_PROJECT = '<development-project-ref>'
+node tests/hosted/prepare-attempt-fixture.mjs
+```
+
+Apply the generated `attempt-fixture-seed.sql` to the selected development project, then run:
+
+```powershell
+$env:TORI_ATTEMPT_FIXTURE = '.superpowers/sdd/2026-11-19-tori-p02-built-in-exams/attempt-fixture.json'
+node tests/hosted/attempt-start.mjs
+```
+
+The probe waits for the seed transaction because readiness expires after 60 seconds. It checks ten simultaneous starts at attempt limit 1 and a start versus republication race. Apply `attempt-fixture-cleanup.sql` afterwards and confirm zero remaining synthetic accounts. Generated credentials stay in ignored scratch files; never commit them.

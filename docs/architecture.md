@@ -2,7 +2,7 @@
 
 Updated: 2026-11-19 (Asia/Singapore).
 
-**Status:** Foundation application source and account/class migrations exist; hosted Supabase connection and database verification are pending; Docker is not required. Exam, monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
+**Status:** Foundation application source, account/class migrations, quiz publication and atomic attempt reservation exist; hosted Supabase connection and database verification are complete; Docker is not required. Answer save/finalization, grading release, monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
 
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 
@@ -212,7 +212,7 @@ Tori/
   README.md
 ```
 
-Web/contracts/Supabase paths contain foundation and quiz-authoring/publication source. The [implemented data model](data-model.md) and [publication ADR](adr/0003-quiz-publication.md) define private drafts, atomic version/key snapshots, revision conflicts and the freeze marker. Attempts, grading workflows and extension paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
+Web/contracts/Supabase paths contain foundation, quiz-authoring/publication and attempt-reservation source. The [implemented data model](data-model.md) and [publication ADR](adr/0003-quiz-publication.md) define private drafts, atomic version/key snapshots, revision conflicts and the freeze marker. Answer save/finalization, grading workflows and extension paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
 
 ## 8. Resolve before implementation/pilot
 

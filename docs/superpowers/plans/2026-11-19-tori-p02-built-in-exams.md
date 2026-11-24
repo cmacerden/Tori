@@ -33,7 +33,7 @@ Test grading edge cases, key leaks, concurrent starts, deadline/save/submit/clos
   - Publish public/private snapshots atomically. First start freezes questions/keys/points; copy for a new version. Closing blocks new starts while existing attempts continue.
   - **Check:** publication.test.ts and quiz-builder.spec.ts cover mixed types, invalid drafts, ownership, key leaks and post-start edits.
 
-- [ ] **3. Reserve attempts atomically.**
+- [x] **3. Reserve attempts atomically.**
   - Add server/attempts/start.ts and 202611190004_attempts_and_pairing.sql.
   - Validate access, allowance and readiness under a database lock. Set server start/deadline; create one monitoring session.
   - Reconnect resumes the same attempt, even after activity closure. Block student removal while class attempts are active.
