@@ -2,7 +2,7 @@
 
 Updated: 2026-11-19 (Asia/Singapore).
 
-**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. There is no usable student exam player or extension yet. Monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
+**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact backend exists; the user confirmed its hosted migration and pairing/reservation/finalization rollback checks passed. There is no usable student exam player or extension yet; authenticated extension integration is unverified. Remaining monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
 
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 
@@ -38,7 +38,7 @@ Version 1 has Student and Teacher roles. It excludes webcam/audio/screen capture
 
 ## 2. Website-extension connection
 
-**Proposed pairing protocol:** authenticate first; bind monitoring to one student, activity, attempt, and session.
+**Pairing backend implemented in source, extension integration unverified:** authenticate first; bind monitoring to one student, activity, attempt, and session. Exact implemented endpoints, budgets and pending gates live in the [monitoring protocol](monitoring-protocol.md); the server-only capability boundary is recorded in [ADR 0005](adr/0005-monitoring-pairing.md). The following sequence is not evidence of a working extension.
 
 ```mermaid
 sequenceDiagram
@@ -62,7 +62,7 @@ sequenceDiagram
 | Closure | Revoke active credential; allow separately authenticated, bounded uploads of previously observed events. |
 | Trust | Validate origin, supported extension identity, user, and attempt. An origin or attempt ID alone is insufficient. |
 
-Token lifetime, recovery window, unpacked-extension identity, and minimum permissions remain to be specified. Pairing does not make client observations tamper-proof.
+Token lifetimes are defined in the protocol. Recovery delivery, unpacked-extension identity, minimum permissions and real extension behavior remain pending. Pairing does not make client observations tamper-proof.
 
 ## 3. Data relationships
 

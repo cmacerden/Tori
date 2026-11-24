@@ -3,3 +3,8 @@ export { publicQuestionSchema, validateAnswer } from "./questions";
 export type { PublicQuestion, Answer } from "./questions";
 export { quizSnapshotSchema, studentGradeSchema, studentAttemptSchema } from "./exams";
 export type { QuizSnapshot, StudentGrade, StudentAttempt } from "./exams";
+export {
+  monitoringVersion, extensionIdSchema, monitoringSecretSchema, pairingRequestSchema,
+  pairingChallengeSchema, pairingRedemptionSchema, pairingCredentialSchema,
+  monitoringContactSchema, monitoringContactResultSchema,
+} from "./monitoring";

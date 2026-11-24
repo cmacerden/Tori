@@ -6,7 +6,7 @@ Tori is a teacher/student exam system with built-in quizzes and untimed Google F
 
 ## Current status
 
-Foundation and Stage 2 source include public/account pages, class dashboards, quiz authoring, guarded attempt/finalization services and teacher/student grade pages. Hosted database and focused Chrome checks passed. Password recovery still needs repair. The student exam player, required extension, monitoring, Google integration and deployment are not built; real exam starts remain unavailable. See [current evidence and limitations](docs/implementation-progress.md).
+Foundation and Stage 2 source include public/account pages, class dashboards, quiz authoring, guarded attempt/finalization services and teacher/student grade pages. Hosted database and focused Chrome checks passed. Stage 3 has started with a pairing/contact backend and user-confirmed hosted SQL checks; the extension and authenticated Chrome pairing are pending. Password recovery still needs repair. The student exam player, monitoring observations/recovery, Google integration and deployment are not built; real exam starts remain unavailable. See [current evidence and limitations](docs/implementation-progress.md).
 
 The original [welcome preview](welcome-site/README.md) is preserved. It is separate from the application.
 

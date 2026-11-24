@@ -1,12 +1,13 @@
 # Implementation progress
 
-Updated: 2026-11-24. Active checkout: original Tori folder, branch main.
+Updated: 2026-11-25. Active checkout: original Tori folder, branch monitoring.
 
 | Stage | Status |
 | --- | --- |
 | 1. Foundation | Tasks 1, 3 and 4 checked. Task 2 remains open: password recovery fails after email delivery. |
 | 2. Built-in exams | Tasks 1–5 checked. Authoring, guarded attempt services, finalization and teacher/student grading verified. No real student exam start/player until Stage 3. |
-| 3–5 | Not started. |
+| 3. Chrome monitoring | Task 1 pairing/contact backend implemented with user-confirmed hosted SQL checks; extension/readiness/player and authenticated Chrome pairing remain pending. |
+| 4–5 | Not started. |
 
 Implemented source: public/account pages, verified actor guards, immutable role setup, class creation/editing, random rotatable invite codes, immediate enrollment, ownership/RLS migrations and role dashboards.
 
@@ -70,3 +71,15 @@ P02 Task 5 completed on 2026-11-24: the complete `grading.spec.ts` Chrome suite 
 Localhost follow-up: the development server serves `http://127.0.0.1:3000` (login returned HTTP 200). The user confirmed teacher review opens even without attempts, student released grades opens, and there is no student Start button. The user has not yet checked the teacher review URL while signed in as a student; directions were requested. These confirmations do not establish a real student exam-taking flow.
 
 User-confirmed access follow-up: opening the teacher review URL while signed in as a student did not expose teacher controls. All three user-operated localhost checklist items are now confirmed; this supplements the automated grading/isolation checks without claiming a real exam-start flow.
+
+2026-11-25 Stage 3 branch preflight: fetched the user's existing remote `monitoring` branch and checked it out tracking `origin/monitoring`; confirmed it contains Stage 2 commit `044c8ed`. The untracked `welcome-site/.openai/` directory is untouched. The local handoff commit on `main` was not reset or overwritten.
+
+P03 Task 1 backend increment: added strict safe shared pairing/contact schemas; exact website/extension origin checks and 2 KiB streamed JSON bounds; verified website challenge issuance; a separate server-only Supabase client for service-role-only extension redemption/contact; and `202611190007_monitoring_protocol.sql`. The migration stores only 256-bit challenge/token hashes, enforces replay/expiry/binding and per-student challenge budgets, and wraps the existing reservation transaction to bind the credential atomically to the reserved attempt/session. Re-pair/resume revokes prior credentials only after successful binding; contact rejects ended/expired attempts without changing completion, grades or deadlines. `tests/db/pairing.sql` is a bounded synthetic rollback fixture, not hosted evidence.
+
+Agent-run checks: the focused pairing suite first failed because the implementation did not exist; after implementation all 103 unit tests passed, web/contracts typecheck passed, lint passed, all SQL files passed statement parsing, and the production webpack build passed (`npm.cmd run build --workspace @tori/web -- --webpack`). PowerShell blocks `npm.ps1`, so checks use `npm.cmd`; no execution-policy change was made. The installed-Chrome signed-out HTTP guard passed 1/1: website pages cannot issue a usable challenge, redeem a connection or send contact without the required identity/origin/capability. This does not prove successful extension pairing. SQL parsing does not validate PL/pgSQL bodies/RLS. Hosted migration, rollback fixture, Stage 2 reservation/finalization compatibility reruns and authenticated extension Chrome pairing remain unverified.
+
+Documentation check: 57 relative file links across the ten changed Markdown documents resolved. No Mermaid diagram bodies were changed; no diagram renderer was run.
+
+User-confirmed hosted follow-up (2026-11-25): the user reported **Works** for `202611190007_monitoring_protocol.sql`, **Works** for the complete rollback-only `tests/db/pairing.sql`, and **Both work** for the separately rerun `tests/db/attempt-start.sql` and `tests/db/answer-finalization.sql`. These are user-run SQL Editor results, not agent-executed hosted SQL. They supersede the pending migration/rollback status above; they do not establish authenticated HTTP/extension pairing, automatic credential renewal, Chrome storage behavior or post-wrapper concurrency. No Stage 3 task checkbox is complete yet.
+
+Task 1 remains unchecked. No extension, allowed-page bridge, popup/readiness UI, session storage enforcement, automatic renewal or student start/player exists yet. `SUPABASE_SERVICE_ROLE_KEY` and `TORI_EXTENSION_ID` are documented in `.env.example`; the agent did not read/change `.env.local`, request a key in chat or apply hosted SQL. Protocol/secret boundaries: [monitoring protocol](monitoring-protocol.md), [ADR 0005](adr/0005-monitoring-pairing.md), [setup/checks](development.md#monitoring-pairing-backend-checks). Challenge/readiness/credential expiry cleanup still needs completion before pilot use; no monitoring-coverage or 30-student-capacity claim is made.

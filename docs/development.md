@@ -5,7 +5,7 @@ Updated: 2026-11-20. Use hosted Supabase through its web dashboard. Docker is no
 ## Connect Tori
 
 1. Create or select a **Free** development project at [Supabase](https://supabase.com/dashboard). Keep automatic billing upgrades off.
-2. Copy `apps/web/.env.example` to `apps/web/.env.local`. Set the project URL and publishable key from the dashboard. The app does not need a secret/service-role key. Keep keys out of Git.
+2. Copy `apps/web/.env.example` to `apps/web/.env.local`. Set the project URL and publishable key from the dashboard. Existing account/class/quiz/grading features need no service-role key; the new Stage 3 extension redemption/contact endpoints additionally require the server-only configuration below. Keep keys out of Git.
 3. Review existing schema/migration history. On a new project, apply the versioned SQL files in filename order through SQL Editor. Existing projects need only unapplied migrations: quiz publication uses `202611190003_quizzes.sql`, `20261123195825_quiz_validation.sql` and `20261123200136_quiz_conflicts.sql`; attempt reservation uses `202611190004_attempts_and_pairing.sql`; grading release uses `202611190006_grading_release.sql`; foundation/security migrations remain required. The quiz and attempt migrations were applied to the Tori development project on 2026-11-24. Do not rerun an applied migration or reset the hosted database.
 4. Configure hosted Auth: email/password, email confirmation, 12-character minimum passwords and current-password requirements for password-authenticated changes. Verify recovery sessions can still change passwords.
 5. Set Auth Site URL to `http://127.0.0.1:3000`. Allow `http://127.0.0.1:3000/auth/callback` and `http://127.0.0.1:3000/auth/callback?next=/reset-password`. Keep `TORI_ORIGIN` consistent; adjust these together if the app uses another address.
@@ -113,3 +113,15 @@ For authenticated Chrome verification:
 4. Run the generated `grading-fixture-cleanup.sql` in the same project and confirm `remaining = 0`. Only after verified cleanup, remove those exact generated grading-fixture scratch files before preparing another run; the generator refuses to overwrite an existing fixture.
 
 The signed-out grading check runs without the hosted fixture. A skipped authenticated test is not a passing hosted check.
+
+## Monitoring pairing backend checks
+
+Status: Stage 3 Task 1 backend implemented; the user confirmed its hosted migration and pairing/reservation/finalization rollback checks passed on 2026-11-25. The extension, bridge, popup/readiness UI and player are still pending; do not enable student exam starts.
+
+1. In the selected **development** project's SQL Editor, apply the unapplied [`202611190007_monitoring_protocol.sql`](../supabase/migrations/202611190007_monitoring_protocol.sql) once. This adds private challenge/credential tables, service-role-only redemption/contact RPCs and an atomic binding wrapper around the existing reservation function. Do not rerun older migrations.
+2. Run the whole [`tests/db/pairing.sql`](../tests/db/pairing.sql) separately. It uses bounded synthetic identities inside one transaction and ends with `ROLLBACK`. Report whether it finishes without errors or `FAILED:`; do not share challenge/credential values. Then rerun the existing `tests/db/attempt-start.sql` and `tests/db/answer-finalization.sql` rollback checks to verify reservation/finalization compatibility.
+3. Before integrating the actual extension, set `SUPABASE_SERVICE_ROLE_KEY` **only** in the web server's ignored `apps/web/.env.local` (or a future server secret store). Never put it in `NEXT_PUBLIC_*`, extension configuration, browser storage, fixtures, screenshots or chat. It is used only by the server-only monitoring client. Leave this feature unconfigured until its hosted migration checks pass.
+4. Set `TORI_EXTENSION_ID` to the actual supported unpacked extension ID once the extension exists. It is public, exactly 32 letters `a`–`p`, and must match the extension's real request origin. No stable extension key/build exists in this increment; do not invent an installation command or treat a dummy ID as a Chrome success check.
+5. Restart the web server after changing environment variables. Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run db:syntax`, and `npm run test:e2e -- tests/e2e/pairing.spec.ts`. The Chrome test covers signed-out/website HTTP denials only, not successful extension pairing. For the established webpack production-build path, use `npm run build --workspace @tori/web -- --webpack`.
+
+Protocol/security details and remaining Chrome gates: [monitoring protocol](monitoring-protocol.md) and [ADR 0005](adr/0005-monitoring-pairing.md). On Windows PowerShell with blocked `npm.ps1`, invoke the same commands with `npm.cmd`; changing execution policy is unnecessary.
