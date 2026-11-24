@@ -1,6 +1,6 @@
 # Built-in grading rules
 
-Implemented: shared public question/answer/attempt/grade schemas and private server grading. Quiz publication, persisted attempts, manual review UI and grade release are later work.
+Implemented: shared public question/answer/attempt/grade schemas and private server grading. Quiz publication, persisted attempts and revisioned answer saves are implemented; manual review UI and grade release are later work.
 
 - Store points as integer hundredths: 100 means one point. Objective questions default to 100; short/long text require explicit points.
 - Choice and true/false require an exact answer. Blanks and matching use all-or-nothing grading for the whole question.

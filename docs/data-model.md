@@ -1,6 +1,6 @@
 # Foundation data and access
 
-Status: Foundation and quiz-publication schema implemented and hosted PostgreSQL/RLS checks passed. Task 3 attempt schema and reservation transaction are applied to hosted PostgreSQL and passed the rollback-only single-start/RLS check plus hosted ten-way concurrent-start and start/publication race checks. Grades and monitoring ingestion remain proposed.
+Status: Foundation, quiz-publication and attempt schemas are implemented and hosted PostgreSQL/RLS checks passed. Task 3 reservation passed the rollback-only single-start/RLS check plus hosted ten-way concurrent-start and start/publication race checks. Task 4 answer save/finalization is applied to hosted PostgreSQL and passed its rollback-only fixture; concurrent save/submit races remain unproven. Grades, monitoring ingestion and the every-minute job schedule remain proposed.
 
 | Table | Purpose | Read | Write |
 | --- | --- | --- | --- |
@@ -17,6 +17,10 @@ Status: Foundation and quiz-publication schema implemented and hosted PostgreSQL
 | private.extension_readiness | One-use student/activity readiness, reserved for Stage 3 pairing | No table/API access | Future authenticated pairing issuer; synthetic rollback fixtures only for now |
 | public.attempts | Reserved version, attempt number and server deadline | Own verified student or owning teacher | Atomic start/future finalization transactions |
 | public.monitoring_sessions | One session per attempt and contact state | Own verified student or owning teacher | Atomic start/future monitoring transitions |
+| public.answers | One revisioned answer row per attempt and question | Own verified student or owning teacher | Atomic save transaction only |
+| private.recovered_drafts | Late uploads kept apart from submitted answers | No API access | Late save path only |
+| private.final_answers | Frozen answer copy taken at the ending transition | No API access | Ending transition only |
+| public.monitoring_events | Critical Unclosed session record | Own verified student or owning teacher | Teacher closure only |
 
 All tables have RLS. Public tables expose SELECT only; mutations use narrow security-definer functions with an empty search path and explicit authorization. No privileges derive from editable auth metadata.
 
@@ -33,3 +37,5 @@ Class deletion cascades activities, drafts, versions and keys. The activity's co
 Saving an incomplete draft does not change an existing publication. Publishing validates all question/key shapes and writes the draft, version, key and current pointer atomically. Expected revisions reject stale writes with `PT409`. The class-then-activity lock order must also govern future starts. After `first_started_at` is set, saving and publishing fail; copy creates a fresh draft. Closing is idempotent and preserves the publication. See [ADR 0003](adr/0003-quiz-publication.md).
 
 The Task 3 migration implements `private.extension_readiness` as a one-use record bound to student and activity, with contact within 20 seconds and expiry within 60 seconds. Stage 3 must issue it after authenticated extension pairing; no production issuer exists in this slice. `public.start_quiz_attempt` locks class then activity, validates the stored student role and membership, consumes current readiness, reserves the published version and server timestamp/deadline, and creates one monitoring session. Its resume path uses the original version and deadline even after closure. A partial unique index permits one active attempt per student/activity. `remove_class_student` rejects removal with an active class attempt. Hosted single-start/RLS, ten-way concurrent-start and start/publication race checks passed. Students cannot fetch version rows directly; the start RPC returns only the reserved public snapshot. Grades do not exist yet.
+
+The Task 4 migration adds revisioned saves and one ending transition. `save_answers` locks the attempt, refuses edits at or after the database clock's deadline by writing them to `private.recovered_drafts` instead, rejects stale revisions with `PT409`, and validates each answer against the reserved public snapshot. `submit_attempt` and `teacher_close_attempt` lock class then attempt, copy the saved answers into `private.final_answers`, end monitoring, and return an already-final state unchanged. A timed attempt rejects student stop. Teacher closure records one critical Unclosed session event only while monitoring was still active. `reconcile_deadlines` finalizes elapsed attempts as timeouts in leased batches of 100 and is executable only by the owner/service role, because EXECUTE is withheld from `authenticated`.

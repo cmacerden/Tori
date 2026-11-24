@@ -82,3 +82,9 @@ node tests/hosted/attempt-start.mjs
 ```
 
 The probe waits for the seed transaction because readiness expires after 60 seconds. It checks ten simultaneous starts at attempt limit 1 and a start versus republication race. Apply `attempt-fixture-cleanup.sql` afterwards and confirm zero remaining synthetic accounts. Generated credentials stay in ignored scratch files; never commit them.
+
+## Answer finalization checks
+
+Apply `202611190005_answer_finalization.sql`, then `202611240002_answer_validation_fix.sql`, through the SQL Editor. Then run `tests/db/answer-finalization.sql` as its own query; it ends in `ROLLBACK` and reports a failing assertion as `FAILED: <description>`.
+
+The fixture covers stale revisions, malformed answers, duplicate submit, save after the attempt ended, late recovery kept apart from saved answers, timeout reconciliation, teacher closure with one Unclosed session event, fresh attempts after closure and other-student isolation. Statement parsing does not validate PL/pgSQL bodies, so only the hosted run counts.
