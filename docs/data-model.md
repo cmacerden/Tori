@@ -1,6 +1,6 @@
 # Foundation data and access
 
-Status: Foundation and quiz-publication schema implemented and hosted PostgreSQL/RLS checks passed. Attempts, grades and monitoring remain proposed.
+Status: Foundation and quiz-publication schema implemented and hosted PostgreSQL/RLS checks passed. Task 3 attempt tables and reservation transaction are written locally but not applied or behavior-tested on hosted PostgreSQL. Grades and monitoring ingestion remain proposed.
 
 | Table | Purpose | Read | Write |
 | --- | --- | --- | --- |
@@ -29,4 +29,4 @@ Class deletion cascades activities, drafts, versions and keys. The activity's co
 
 Saving an incomplete draft does not change an existing publication. Publishing validates all question/key shapes and writes the draft, version, key and current pointer atomically. Expected revisions reject stale writes with `PT409`. The class-then-activity lock order must also govern future starts. After `first_started_at` is set, saving and publishing fail; copy creates a fresh draft. Closing is idempotent and preserves the publication. See [ADR 0003](adr/0003-quiz-publication.md).
 
-Stage 2 must add the active-attempt removal guard before attempts exist. No attempts or score records exist yet. Students cannot fetch version rows before an authorized start; their eventual question projection must come from the reserved version, never from private tables.
+The Task 3 migration proposes `private.extension_readiness` as a one-use record bound to student and activity, with contact within 20 seconds and expiry within 60 seconds. Stage 3 must issue it after authenticated extension pairing; no production issuer exists in this slice. `public.start_quiz_attempt` locks class then activity, validates the stored student role and membership, consumes current readiness, reserves the published version and server timestamp/deadline, and creates one monitoring session. Its resume path uses the original version and deadline even after closure. A partial unique index permits one active attempt per student/activity. `remove_class_student` rejects removal with an active class attempt. These are unverified proposals until hosted migration and transaction checks pass. Students cannot fetch version rows directly; the start RPC returns only the reserved public snapshot. Grades do not exist yet.
