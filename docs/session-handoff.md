@@ -2,7 +2,7 @@
 
 Updated: 2026-11-24 (Asia/Singapore). Continue the original implementation order: finish built-in exams before Chrome monitoring and Google Forms.
 
-Work in the original Tori checkout on **built-in-exams**, without another worktree: `C:\Users\Maxenne Acerden\Documents\Maxenne Files\xenne\college\3RD YR\1ST SEM\SIA\Tori`. Do not resume from the older `feat/tori-foundation` worktree under `.codex/worktrees`; its P02 plan predates Task 2 completion. Preserve the unrelated untracked `welcome-site/.openai/` folder. Never print `apps/web/.env.local` values.
+Work in the original Tori checkout on **main** (all branches were merged into main on 2026-11-24; `built-in-exams` and `feat/tori-foundation` pointed to the same commit at merge time), without another worktree: `C:\Users\Maxenne Acerden\Documents\Maxenne Files\xenne\college\3RD YR\1ST SEM\SIA\Tori`. Do not resume from the older `feat/tori-foundation` worktree under `.codex/worktrees`; its P02 plan predates Task 2 completion. Preserve the unrelated untracked `welcome-site/.openai/` folder. Never print `apps/web/.env.local` values.
 
 P01 Tasks 1, 3 and 4 are checked; Task 2 remains unchecked because emailed recovery still opens Login. The user authorized continuing P02 with that issue pending.
 
@@ -18,7 +18,7 @@ Supabase Private SQL snippets saved during Task 3: `P02 Task 3 preflight schema 
 
 Verification: 65 unit tests at Task 3 (71 after Task 4); typecheck/lint/SQL syntax; production webpack build; full Task 2 Chrome suite 9/9; rollback-safe `tests/db/quiz-publication.sql`, `tests/db/attempt-start.sql` and `tests/db/answer-finalization.sql`; five concurrent HTTP publications gave one version/four HTTP 409 conflicts; ten concurrent HTTP starts produced one attempt and nine resumes; a start/publication race preserved the reserved version and froze publication; five concurrent HTTP saves gave one revision/four `PT409`, a save/submit race rejected the save, and the pg_cron deadline job is active. All Task 2 synthetic hosted browser/concurrency users and their class were removed; the Task 3 SQL fixture rolled back its synthetic rows; Task 4 fixture cleanup returned zero remaining accounts. Local test safety guards are unchanged. No measured capacity claim is established.
 
-GitHub: `built-in-exams` tracks `origin/built-in-exams` on `https://github.com/cmacerden/Tori.git`. Local and remote HEAD are `4ac7285`; the branch is pushed and in sync. Confirm HEAD again after any later commit.
+GitHub: `main` and `built-in-exams` were merged and pushed at `b6c5587`; `main` is the working branch, and `feat/tori-foundation` is checked out in the older `.codex` worktree. This handoff commit advances both `main` and `built-in-exams`; confirm HEAD and remote sync before continuing.
 
 User confirmed editor opening, could not confirm preview retention and requested selectable multiple-choice options. Agent Chrome checks verify updated previews/retention, but user confirmation is still pending. Ask through a short Works/Fails checklist when needed; record only their confirmed results.
 
