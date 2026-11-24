@@ -27,7 +27,7 @@ Test grading edge cases, key leaks, concurrent starts, deadline/save/submit/clos
   - Manual/held points stay pending. Ungraded questions do not affect totals. Blank objective answers earn zero; blank manual answers remain reviewable.
   - **Check:** grading.test.ts covers all types, normalization, bad IDs and pending totals. Use integer hundredths internally; all-ungraded quizzes show no numeric percentage.
 
-- [ ] **2. Build authoring and publication.**
+- [x] **2. Build authoring and publication.**
   - Add server/quizzes, features/quizzes, teacher pages and 202611190003_quizzes.sql.
   - Include sections, theme, target/actual item count, whole-quiz timer, points, holds and attempt limits.
   - Publish public/private snapshots atomically. First start freezes questions/keys/points; copy for a new version. Closing blocks new starts while existing attempts continue.

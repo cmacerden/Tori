@@ -1,6 +1,8 @@
 # Foundation server contracts
 
-Status: Source implemented; database behavior awaits integration verification.
+P02 authoring: the owning verified teacher posts fields to `updateQuiz` at `/teacher/classes/[id]/quizzes/new` or `/teacher/classes/[id]/quizzes/[quizId]`. Each request rechecks verified identity, stored Teacher role and class ownership. `preview` validates all questions/keys and returns only the public snapshot; answer controls are interactive but do not save or grade preview answers. `save` stores incomplete draft fields privately. `publish` validates and atomically saves the draft plus public/private snapshots. A successful save returns only ID, revision, a saved-page link and a message; publication may also return a public preview. Failure preserves the editor's entries and shows feedback.
+
+Status: Foundation and quiz-publication behavior implemented and verified against hosted Supabase. Attempt, grade and monitoring APIs remain unimplemented.
 
 Forms use Next.js Server Actions with its origin/CSRF protection. Every authenticated action obtains a verified user from Supabase Auth, then reads the stored profile role; RLS remains a second boundary.
 
@@ -13,11 +15,15 @@ Forms use Next.js Server Actions with its origin/CSRF protection. Every authenti
 | rotateCode | Owned class UUID | Replacement one-time code |
 | joinClass | 22-character code | Joined class redirect or generic unavailable message |
 | editClass/removeStudent | Owned class UUID; name/student UUID | Class redirect or safe error |
+| updateQuiz | Bound class UUID; quiz UUID, expected revision, intent and bounded form fields | Public preview, save acknowledgement or safe error |
+| manageQuiz | Bound class/quiz UUIDs; copy or close intent, revision for close | Fresh draft redirect or close result |
 
 Class names are trimmed, 1–120 characters. Passwords are 12–128 characters. Email, roles and UUIDs are validated. Role setup metadata is a convenience default only and never authorizes access.
 
 `GET /auth/callback` exchanges a PKCE code and redirects to a validated local path. No external, backslash, control-character or encoded redirect is accepted.
 
 Teacher class projections contain ID/name/creation time. Rosters return only student ID/display name to the owning teacher. Students see joined classes and their own membership only. No action returns digests or credentials.
+
+Database RPCs `write_quiz`, `read_quiz_draft`, `copy_quiz` and `close_quiz` enforce verified ownership independently of Server Actions. Direct table mutations are revoked. `write_quiz` accepts a class/quiz UUID, expected revision, draft fields and optional paired public/private snapshots. Revision zero creates a draft; existing drafts require their current revision. The database rejects mismatched key references, extra public fields, duplicate labels, invalid text and totals. `PT409` means reload a newer revision; `55000` means frozen/closed. Saving a draft leaves the published version unchanged; publication creates a new immutable version. See [data model](data-model.md) and [ADR 0003](adr/0003-quiz-publication.md).
 
 No extension/attempt/event/grade/Forms API exists yet.

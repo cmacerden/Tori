@@ -2,7 +2,9 @@ import { z } from "zod";
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 const label = z.string().trim().min(1).max(10000);
 const item = z.object({ id, label }).strict();
-const items = z.array(item).min(1).max(100).refine(values => new Set(values.map(value => value.id)).size === values.length, "Duplicate IDs");
+const items = z.array(item).min(1).max(100)
+  .refine(values => new Set(values.map(value => value.id)).size === values.length, "Duplicate IDs")
+  .refine(values => new Set(values.map(value => value.label.replace(/\s+/gu, " "))).size === values.length, "Duplicate displayed labels");
 const base = { id, prompt: label };
 export const publicQuestionSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("choice"), options: items.refine(values => values.length >= 2) }).strict(),

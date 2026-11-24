@@ -1,11 +1,11 @@
 # Implementation progress
 
-Updated: 2026-11-24. Worktree: tori-foundation, based on commit 136d6d3.
+Updated: 2026-11-24. Active checkout: original Tori folder, branch built-in-exams.
 
 | Stage | Status |
 | --- | --- |
 | 1. Foundation | Tasks 1, 3 and 4 checked. Task 2 remains open: password recovery fails after email delivery. |
-| 2. Built-in exams | Task 1 complete; quiz authoring and attempts are not built. |
+| 2. Built-in exams | Tasks 1–2 checked. Authoring/publication verified; Tasks 3–5 remain pending. |
 | 3–5 | Not started. |
 
 Implemented source: public/account pages, verified actor guards, immutable role setup, class creation/editing, random rotatable invite codes, immediate enrollment, ownership/RLS migrations and role dashboards.
@@ -34,3 +34,15 @@ Independent review fixes remain covered. Invite generation/HMAC verification run
 Setup decision: [ADR 0002](adr/0002-hosted-supabase.md). Local-only reset guards remain intact.
 
 2026-11-24 direction: the user chose to resume P02 while P01 password recovery remains open. P02 Task 2 is in progress; Task 1 is checked, and Tasks 2–5 remain unchecked. Keep the P01 recovery improvement visible and verify it before claiming foundation complete.
+
+P02 Task 2 completed on 2026-11-24: owning teachers can save incomplete private drafts, reload/edit them, preview all six answer controls, publish immutable public/private snapshots atomically, copy a fresh draft and close an activity. Saving a draft preserves the last publication. Class-then-activity locks and expected revisions prevent stale overwrites. The first-start marker freezes edits/publication; only synthetic SQL fixtures set it in this slice. No exam starts are available.
+
+Authoring verification: 63 unit tests, typecheck, lint, SQL statement parsing and production webpack build passed. The full Chrome suite passed 9/9, including authenticated incomplete-draft reload, selectable previews, retention after preview, six types, points across type changes, publication, copy, closure and forbidden teacher/student access. This supersedes the earlier account-navigation failure; it does not verify the real emailed recovery flow.
+
+Hosted SQL checks passed for mixed snapshots, invalid publication rollback, private-key isolation, direct-RPC validation, UTF-16/whitespace parity, revisions, freeze/copy/closure and anonymous access. Five concurrent HTTP publications produced one immutable version and four HTTP 409 conflicts. An initial custom 40001 error triggered the documented PostgREST 14 retry loop; the versioned conflict migration replaces it with PT409. All three quiz migrations were applied through SQL Editor. Synthetic rollback fixtures and the separate browser/concurrency fixtures were removed; cleanup returned zero remaining synthetic accounts.
+
+Independent review found ambiguous duplicate labels, SQL whitespace validation, points resetting on type change and a very-large-point rounding edge. All were fixed with failing regressions followed by passing checks. The rounding finding was treated as grading correctness within the accepted range; decimal digits now convert exactly to integer hundredths. No review findings are deferred. Start/deadline/retake review was outside this Task 2 slice and remains required for Tasks 3–5.
+
+User-confirmed checks: the teacher editor opens. The user could not confirm retention after preview and requested selectable multiple-choice options; agent-run Chrome checks now verify both, but the user has not yet confirmed the updated UI. See [publication ADR](adr/0003-quiz-publication.md) and [repeatable checks](development.md#quiz-publication-checks).
+
+User check (2026-11-24): the user reports the quiz is working in the teacher account and sees no published exam in the student account. The student class page currently contains a static “No exams yet” message; the activity RLS policy only exposes quiz rows to the owning teacher. A student-facing published quiz list and monitored start flow are pending P02 Task 3/Stage 3 integration. The report does not establish student exam visibility or start behavior.

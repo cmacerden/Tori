@@ -1,2 +1,3 @@
 import { defineConfig } from "@playwright/test";
-export default defineConfig({ testDir: "./tests/e2e", fullyParallel: false, use: { baseURL: "http://127.0.0.1:3000", channel: "chrome", trace: "retain-on-failure" }, webServer: { command: "npm run dev", url: "http://127.0.0.1:3000", reuseExistingServer: !process.env.CI, timeout: 120_000 } });
+const baseURL = process.env.TORI_E2E_BASE_URL ?? "http://127.0.0.1:3000";
+export default defineConfig({ testDir: "./tests/e2e", fullyParallel: false, use: { baseURL, channel: "chrome", trace: "retain-on-failure" }, webServer: { command: "npm run dev", url: baseURL, reuseExistingServer: !process.env.CI, timeout: 120_000 } });

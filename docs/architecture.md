@@ -212,7 +212,7 @@ Tori/
   README.md
 ```
 
-Web/contracts/Supabase paths now contain foundation source; exam and extension paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
+Web/contracts/Supabase paths contain foundation and quiz-authoring/publication source. The [implemented data model](data-model.md) and [publication ADR](adr/0003-quiz-publication.md) define private drafts, atomic version/key snapshots, revision conflicts and the freeze marker. Attempts, grading workflows and extension paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
 
 ## 8. Resolve before implementation/pilot
 

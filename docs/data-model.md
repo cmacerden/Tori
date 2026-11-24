@@ -1,6 +1,6 @@
 # Foundation data and access
 
-Status: Migration source exists; hosted PostgreSQL/RLS verification is pending.
+Status: Foundation and quiz-publication schema implemented and hosted PostgreSQL/RLS checks passed. Attempts, grades and monitoring remain proposed.
 
 | Table | Purpose | Read | Write |
 | --- | --- | --- | --- |
@@ -10,6 +10,10 @@ Status: Migration source exists; hosted PostgreSQL/RLS verification is pending.
 | private.class_invite_codes | Unique HMAC-SHA256 digest | No API access | Owned create/rotation |
 | private.invite_secret | Database-generated HMAC key | No API access | Initial migration only |
 | private.enrollment_rate | Per-account enrollment attempt window | No API access | Join function |
+| public.activities | Class-scoped quiz identity, title, state, revision, published-version pointer and first-start marker | Owning verified teacher | Authorized quiz transactions |
+| private.quiz_drafts | Incomplete form fields, including teacher-entered answers | Owning verified teacher through draft RPC only | Atomic save/publication |
+| public.quiz_versions | Immutable public snapshots, unique activity/revision and activity/version pairs | Owning verified teacher; future student access must bind an attempt | Atomic publication only |
+| private.quiz_version_keys | Private keys, one row per immutable version | No table/API access | Atomic publication only |
 
 All tables have RLS. Public tables expose SELECT only; mutations use narrow security-definer functions with an empty search path and explicit authorization. No privileges derive from editable auth metadata.
 
@@ -21,4 +25,8 @@ Codes contain 16 cryptographically random bytes (128 bits), encoded as 22 URL-sa
 
 Profile deletion cascades private rate records; class deletion cascades memberships/codes. Profiles owning classes cannot be deleted through a dangling foreign key. User/class deletion UX and full retention are Stage 5 work.
 
-Stage 2 must add the active-attempt removal guard before attempts exist. No exam tables or score records exist in this foundation migration.
+Class deletion cascades activities, drafts, versions and keys. The activity's composite version foreign key prevents a pointer to another activity's snapshot; it is deferred to support the publication transaction and class deletion. Quiz versions retain all section/settings/question data and public points in integer hundredths. Private keys carry held/ungraded flags and grading answers. Grade release is manual under the approved design.
+
+Saving an incomplete draft does not change an existing publication. Publishing validates all question/key shapes and writes the draft, version, key and current pointer atomically. Expected revisions reject stale writes with `PT409`. The class-then-activity lock order must also govern future starts. After `first_started_at` is set, saving and publishing fail; copy creates a fresh draft. Closing is idempotent and preserves the publication. See [ADR 0003](adr/0003-quiz-publication.md).
+
+Stage 2 must add the active-attempt removal guard before attempts exist. No attempts or score records exist yet. Students cannot fetch version rows before an authorized start; their eventual question projection must come from the reserved version, never from private tables.

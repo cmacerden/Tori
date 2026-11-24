@@ -9,7 +9,10 @@ h1 { font-size: clamp(2.6rem, 5.5vw, 4.6rem); line-height: 1.06; letter-spacing:
 h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; letter-spacing: -.03em; font-weight: 600; }
 h3 { font-size: 1.3rem; font-weight: 600; }
 a { color: inherit; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
+.quiz-builder textarea { min-height: 110px; resize: vertical; }
+.quiz-builder input[type="checkbox"] { display: inline-block; width: auto; margin-right: 8px; }
+.quiz-builder fieldset { margin-block: 24px; }
 button, a, input, select, textarea { touch-action: manipulation; }
 :focus-visible { outline: 3px solid #287d79; outline-offset: 5px; }
 .wrap { max-width: 1180px; margin-inline: auto; padding-inline: 40px; }
@@ -75,3 +78,11 @@ form .button { margin-top: 24px; }
 .roster .button { margin-top: 0; }
 button:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 900px) { .dashboard-columns { grid-template-columns: 1fr; } .class-grid { grid-template-columns: 1fr; } .roster li { flex-wrap: wrap; } }
+.quiz-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
+.quiz-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+.quiz-feedback { scroll-margin-top: 20px; }
+.preview-question { border: 1px solid var(--border, #d8e0dc); border-radius: 12px; padding: 16px; margin: 20px 0; min-width: 0; }
+.preview-question legend { font-weight: 600; overflow-wrap: anywhere; }
+.preview-options { display: grid; gap: 10px; }
+.preview-options label { display: flex; gap: 10px; align-items: center; border: 1px solid var(--border, #d8e0dc); border-radius: 8px; padding: 12px; cursor: pointer; }
+.preview-options input { width: auto; margin: 0; }

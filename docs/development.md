@@ -6,7 +6,7 @@ Updated: 2026-11-20. Use hosted Supabase through its web dashboard. Docker is no
 
 1. Create or select a **Free** development project at [Supabase](https://supabase.com/dashboard). Keep automatic billing upgrades off.
 2. Copy `apps/web/.env.example` to `apps/web/.env.local`. Set the project URL and publishable key from the dashboard. The app does not need a secret/service-role key. Keep keys out of Git.
-3. Review existing schema/migration history. Apply `202611190001_identity.sql`, `202611190002_classes.sql`, then `202611240001_security_hardening.sql` through SQL Editor. Do not rerun an applied migration or reset the hosted database.
+3. Review existing schema/migration history. On a new project, apply the versioned SQL files in filename order through SQL Editor. Existing projects need only unapplied migrations: quiz publication uses `202611190003_quizzes.sql`, `20261123195825_quiz_validation.sql` and `20261123200136_quiz_conflicts.sql`; foundation/security migrations remain required. These three quiz migrations were applied to the Tori development project on 2026-11-24. Do not rerun an applied migration or reset the hosted database.
 4. Configure hosted Auth: email/password, email confirmation, 12-character minimum passwords and current-password requirements for password-authenticated changes. Verify recovery sessions can still change passwords.
 5. Set Auth Site URL to `http://127.0.0.1:3000`. Allow `http://127.0.0.1:3000/auth/callback` and `http://127.0.0.1:3000/auth/callback?next=/reset-password`. Keep `TORI_ORIGIN` consistent; adjust these together if the app uses another address.
 6. With Node 24 and npm 12, run `npm ci`, then `npm run dev`. Register and test verification, login/logout and password recovery.
@@ -24,7 +24,7 @@ Hosted email must be checked separately. Supabase's default sender has restricti
 | `npm run lint` | Source lint. |
 | `npm run build` | Production build. |
 | `npm run db:syntax` | Statement parsing; does not execute SQL functions or RLS. |
-| `npm run test:e2e` | Public/account UI and anonymous guards; current tests assume an unconfigured app. |
+| `npm run test:e2e` | Public/account UI and anonymous guards. Authenticated quiz tests are opt-in with synthetic fixtures. |
 
 After connection, use synthetic teacher/student accounts to test ownership, enrollment, code rotation/removal, role races and forbidden access. Check email recovery, keyboard use, long names and 200% zoom.
 
@@ -41,3 +41,26 @@ Use pinned manifests and lockfile. Verified runtime: Node 24.21.0, npm 12.2.0. C
 PostgreSQL generates invite codes and keeps their HMAC key private. Preserve that key in backups; replacing it invalidates outstanding codes.
 
 Decisions: [foundation](adr/0001-foundation.md), [hosted Supabase](adr/0002-hosted-supabase.md).
+
+## Quiz publication checks
+
+Run the complete [quiz publication SQL check](../tests/db/quiz-publication.sql) in the development project's SQL Editor. It creates only bounded synthetic fixtures inside one transaction and ends with `ROLLBACK`; a failed assertion also rolls back its transaction. It checks mixed types, invalid drafts/snapshots, key isolation, ownership, revisions, freezing, copying and closure. Do not copy individual fixture statements into a committed transaction.
+
+For repeatable authenticated Chrome and HTTP concurrency checks, explicitly select the development project and generate fresh disposable fixtures:
+
+```powershell
+$env:TORI_HOSTED_TEST_PROJECT = '<development-project-ref>'
+node tests/hosted/prepare-quiz-fixture.mjs
+```
+
+The generator checks the app's configured project, creates random synthetic identities/passwords, and writes seed, cleanup and fixture files under ignored `.superpowers/sdd/2026-11-19-tori-p02-built-in-exams/`. Apply only its seed SQL to that selected development project. Never put generated credentials in Git, screenshots or test traces. The app still needs only its publishable key.
+
+```powershell
+$env:TORI_QUIZ_BROWSER_FIXTURE = '.superpowers/sdd/2026-11-19-tori-p02-built-in-exams/browser-fixture.json'
+npm run test:e2e -- tests/e2e/quiz-builder.spec.ts
+node tests/hosted/quiz-publication.mjs
+```
+
+The opt-in tests validate project/fixture markers. The concurrency probe uses the synthetic teacher's normal session and permits five bounded writes in the synthetic class; it does not use elevated credentials. Chrome traces are disabled for the authenticated quiz file. If testing on another local port, set `TORI_E2E_BASE_URL` to that running server's URL.
+
+After testing, apply the generated cleanup SQL, confirm its remaining-user count is zero, and remove the generated fixture/seed files before preparing another fixture. Cleanup is restricted to the generated class and user IDs, plus the unique synthetic email suffix. Keep local reset/HTTP fixture safeguards unchanged.
