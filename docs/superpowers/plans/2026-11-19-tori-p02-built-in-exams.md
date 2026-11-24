@@ -46,7 +46,7 @@ Test grading edge cases, key leaks, concurrent starts, deadline/save/submit/clos
   - Closure revokes credentials, releases reservation and records Unclosed session only when monitoring was still active. Preserve submitted outcomes; reconcile elapsed deadlines as timeout first.
   - **Check:** stale saves, forged clocks, duplicates, races, no-browser expiry and late recovery. Tests: attempt-finalization.test.ts and jobs.test.ts. Initial deadline job: leased batches of 100 every minute.
 
-- [ ] **5. Add review and release.**
+- [x] **5. Add review and release.**
   - Add server/grading review/release, teacher review/student grade pages and 202611190006_grading_release.sql.
   - Audit bounded manual adjustments and held-point confirmation. Preserve submitted answers/denominator; detect conflicting reviews.
   - Teacher sees highest finalized score; student sees released finalized scores only. Editing a released grade requires re-release.

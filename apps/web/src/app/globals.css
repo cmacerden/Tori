@@ -80,6 +80,13 @@ button:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 900px) { .dashboard-columns { grid-template-columns: 1fr; } .class-grid { grid-template-columns: 1fr; } .roster li { flex-wrap: wrap; } }
 .quiz-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
 .quiz-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.inline-form label { margin: 0; }
+.inline-form input { width: 100px; }
+.grade-list { padding: 0; list-style: none; display: grid; gap: 18px; }
+.grade-questions { padding-left: 22px; }
+.grade-review .card, .grade-list .card { overflow-wrap: anywhere; }
+.grade-answer { white-space: pre-wrap; }
 .quiz-feedback { scroll-margin-top: 20px; }
 .preview-question { border: 1px solid var(--border, #d8e0dc); border-radius: 12px; padding: 16px; margin: 20px 0; min-width: 0; }
 .preview-question legend { font-weight: 600; overflow-wrap: anywhere; }

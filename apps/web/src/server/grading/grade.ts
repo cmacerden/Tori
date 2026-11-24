@@ -64,6 +64,8 @@ export function gradeQuestion(key: QuestionKey, answer: unknown): Grade {
   }
   return { status: "final", earned: correct ? key.points : 0, possible: key.points };
 }
+export { studentGrade, highestFinalizedScore } from "./release";
+
 export function summarizeGrades(grades: Grade[]) {
   for (const grade of grades) {
     if (!["final", "pending", "excluded"].includes(grade.status)) throw new Error("Invalid grade state");

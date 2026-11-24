@@ -18,7 +18,7 @@ export default async function EditQuiz({ params }: { params: Promise<{ id: strin
   const parsed = z.record(z.string(), z.string()).safeParse(draft);
   if (draftError || !parsed.success) throw new Error("Draft lookup unavailable");
   const locked = quiz.first_started_at !== null || quiz.state === "closed";
-  return <><p><Link href={`/teacher/classes/${id}`}>Back to class</Link></p><h1>{quiz.title}</h1><p>Status: {quiz.state}. {quiz.published_version_id && "Students use the last published version; saving a draft does not change it."}</p>
+  return <><p><Link href={`/teacher/classes/${id}`}>Back to class</Link></p><h1>{quiz.title}</h1><p>Status: {quiz.state}. {quiz.published_version_id && "Students use the last published version; saving a draft does not change it."}</p><p><Link className="button secondary" href={`/teacher/classes/${id}/quizzes/${quizId}/grades`}>Review grades</Link></p>
     <QuizManagement classId={id} quizId={quizId} revision={quiz.revision} state={quiz.state} />
     {locked ? <p>This quiz is frozen or closed. Copy it to make a new quiz. Existing attempts continue after activity closure.</p> : <QuizBuilder key={quizId} classId={id} quizId={quizId} revision={quiz.revision} initial={parsed.data} />}
   </>;

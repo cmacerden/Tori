@@ -6,7 +6,7 @@ Updated: 2026-11-20. Use hosted Supabase through its web dashboard. Docker is no
 
 1. Create or select a **Free** development project at [Supabase](https://supabase.com/dashboard). Keep automatic billing upgrades off.
 2. Copy `apps/web/.env.example` to `apps/web/.env.local`. Set the project URL and publishable key from the dashboard. The app does not need a secret/service-role key. Keep keys out of Git.
-3. Review existing schema/migration history. On a new project, apply the versioned SQL files in filename order through SQL Editor. Existing projects need only unapplied migrations: quiz publication uses `202611190003_quizzes.sql`, `20261123195825_quiz_validation.sql` and `20261123200136_quiz_conflicts.sql`; attempt reservation uses `202611190004_attempts_and_pairing.sql`; foundation/security migrations remain required. The quiz and attempt migrations were applied to the Tori development project on 2026-11-24. Do not rerun an applied migration or reset the hosted database.
+3. Review existing schema/migration history. On a new project, apply the versioned SQL files in filename order through SQL Editor. Existing projects need only unapplied migrations: quiz publication uses `202611190003_quizzes.sql`, `20261123195825_quiz_validation.sql` and `20261123200136_quiz_conflicts.sql`; attempt reservation uses `202611190004_attempts_and_pairing.sql`; grading release uses `202611190006_grading_release.sql`; foundation/security migrations remain required. The quiz and attempt migrations were applied to the Tori development project on 2026-11-24. Do not rerun an applied migration or reset the hosted database.
 4. Configure hosted Auth: email/password, email confirmation, 12-character minimum passwords and current-password requirements for password-authenticated changes. Verify recovery sessions can still change passwords.
 5. Set Auth Site URL to `http://127.0.0.1:3000`. Allow `http://127.0.0.1:3000/auth/callback` and `http://127.0.0.1:3000/auth/callback?next=/reset-password`. Keep `TORI_ORIGIN` consistent; adjust these together if the app uses another address.
 6. With Node 24 and npm 12, run `npm ci`, then `npm run dev`. Register and test verification, login/logout and password recovery.
@@ -98,3 +98,18 @@ node tests/hosted/attempt-finalize.mjs
 ```
 
 Apply `202611240003_deadline_job.sql` once per project to schedule `reconcile_deadlines(100)` every minute; the RPC itself stays owner-only, so no secret leaves the database.
+
+## Grade release checks
+
+Apply unapplied grading migrations in order: `202611190006_grading_release.sql`, `202611240004_grade_release_fix.sql`, `202611240005_grade_review_context.sql`, then `202611240006_grade_review_safety.sql`. The fix migration repairs SQLSTATE `42702` in the initial adjustment functions. The page/safety migrations add frozen context, highest released totals, teacher-only raw grades, revision conflicts and adjustment history. Do not rerun applied migrations. The current `confirm_held_points`/`adjust_grade` signatures require `expected_revision` as the fourth argument.
+
+Run the whole updated [grade release SQL check](../tests/db/grading-release.sql) as its own query; it creates bounded synthetic fixtures in a transaction and ends with `ROLLBACK`. A failing assertion reports `FAILED: <description>`. It checks owner-only frozen review, pending/bulk safeguards, forged denominators, bounded audited adjustments, stale revisions, re-release, highest retakes and isolation. Statement parsing does not validate PL/pgSQL bodies; only hosted execution counts.
+
+For authenticated Chrome verification:
+
+1. Set `TORI_HOSTED_TEST_PROJECT` explicitly to the selected development project ref, matching `NEXT_PUBLIC_SUPABASE_URL`. Run `node tests/hosted/prepare-grading-fixture.mjs`.
+2. Run the generated `.superpowers/sdd/2026-11-19-tori-p02-built-in-exams/grading-fixture-seed.sql` in that project's SQL Editor. The seed contains only synthetic accounts/classes/attempts. Credentials stay in ignored scratch files; do not commit or share them.
+3. Set `TORI_GRADING_FIXTURE` to `.superpowers/sdd/2026-11-19-tori-p02-built-in-exams/grading-fixture.json`, then run `npm run test:e2e -- tests/e2e/grading.spec.ts`. The hosted test covers pending versus released 7/10, release of 9/10, a lower retake, stale reviews, edited-grade hiding/re-release, role isolation, raw score/key denial and narrow layouts. Traces are disabled for this suite.
+4. Run the generated `grading-fixture-cleanup.sql` in the same project and confirm `remaining = 0`. Only after verified cleanup, remove those exact generated grading-fixture scratch files before preparing another run; the generator refuses to overwrite an existing fixture.
+
+The signed-out grading check runs without the hosted fixture. A skipped authenticated test is not a passing hosted check.
