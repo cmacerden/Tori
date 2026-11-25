@@ -63,3 +63,7 @@ Recommended content improvements for a later revision:
 - Make the draft or prototype status clear alongside calls to action until the advertised account and monitoring features are connected.
 
 These are content recommendations, not changes to the draft or a rendered-layout review.
+
+## Account page reference implementation
+
+On 2026-11-25, the user requested an exact implementation of the Figma login and sign-up frames (43:2 and 43:27), including their full-body owl welcome artwork. This approves that artwork for those two account pages; dashboard mascot use remains open. Their Nunito typography, card dimensions, spacing and assets are implemented, with a stacked layout for narrow screens. Verification evidence is recorded in [implementation progress](implementation-progress.md).
