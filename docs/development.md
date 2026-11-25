@@ -20,11 +20,12 @@ Hosted email must be checked separately. Supabase's default sender has restricti
 | Command | Purpose |
 | --- | --- |
 | `npm test` | Identity, input, redirects, logout and legacy reset safeguards. |
-| `npm run typecheck` | Web/contracts TypeScript. |
+| `npm run typecheck` | Web/extension/contracts TypeScript. |
 | `npm run lint` | Source lint. |
 | `npm run build` | Production build. |
 | `npm run db:syntax` | Statement parsing; does not execute SQL functions or RLS. |
 | `npm run test:e2e` | Public/account UI and anonymous guards. Authenticated quiz tests are opt-in with synthetic fixtures. |
+| `npm run build:extension` | Bundle the pairing-only development extension into ignored `apps/extension/dist`. |
 
 After connection, use synthetic teacher/student accounts to test ownership, enrollment, code rotation/removal, role races and forbidden access. Check email recovery, keyboard use, long names and 200% zoom.
 
@@ -116,12 +117,35 @@ The signed-out grading check runs without the hosted fixture. A skipped authenti
 
 ## Monitoring pairing backend checks
 
-Status: Stage 3 Task 1 backend implemented; the user confirmed its hosted migration and pairing/reservation/finalization rollback checks passed on 2026-11-25. The extension, bridge, popup/readiness UI and player are still pending; do not enable student exam starts.
+Status: Stage 3 Task 1 backend implemented; the user confirmed its hosted migration and pairing/reservation/finalization rollback checks passed on 2026-11-25. A pairing-only extension and setup page now exist; authenticated hosted extension integration and the exam player remain pending. Do not enable student exam starts.
 
 1. In the selected **development** project's SQL Editor, apply the unapplied [`202611190007_monitoring_protocol.sql`](../supabase/migrations/202611190007_monitoring_protocol.sql) once. This adds private challenge/credential tables, service-role-only redemption/contact RPCs and an atomic binding wrapper around the existing reservation function. Do not rerun older migrations.
 2. Run the whole [`tests/db/pairing.sql`](../tests/db/pairing.sql) separately. It uses bounded synthetic identities inside one transaction and ends with `ROLLBACK`. Report whether it finishes without errors or `FAILED:`; do not share challenge/credential values. Then rerun the existing `tests/db/attempt-start.sql` and `tests/db/answer-finalization.sql` rollback checks to verify reservation/finalization compatibility.
 3. Before integrating the actual extension, set `SUPABASE_SERVICE_ROLE_KEY` **only** in the web server's ignored `apps/web/.env.local` (or a future server secret store). Never put it in `NEXT_PUBLIC_*`, extension configuration, browser storage, fixtures, screenshots or chat. It is used only by the server-only monitoring client. Leave this feature unconfigured until its hosted migration checks pass.
-4. Set `TORI_EXTENSION_ID` to the actual supported unpacked extension ID once the extension exists. It is public, exactly 32 letters `a`–`p`, and must match the extension's real request origin. No stable extension key/build exists in this increment; do not invent an installation command or treat a dummy ID as a Chrome success check.
-5. Restart the web server after changing environment variables. Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run db:syntax`, and `npm run test:e2e -- tests/e2e/pairing.spec.ts`. The Chrome test covers signed-out/website HTTP denials only, not successful extension pairing. For the established webpack production-build path, use `npm run build --workspace @tori/web -- --webpack`.
+4. Set `TORI_EXTENSION_ID=micnaegjnmkjgfgfamcnbhiakoibppba`, the public ID derived from the extension manifest's public key. It must match the real extension request origin. This ID is not a credential.
+5. Restart the web server after changing environment variables. Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run db:syntax`, and `npm run test:e2e -- tests/e2e/pairing.spec.ts`. That Chrome file covers signed-out/website HTTP denials only. For the established webpack production-build path, use `npm run build --workspace @tori/web -- --webpack`.
 
 Protocol/security details and remaining Chrome gates: [monitoring protocol](monitoring-protocol.md) and [ADR 0005](adr/0005-monitoring-pairing.md). On Windows PowerShell with blocked `npm.ps1`, invoke the same commands with `npm.cmd`; changing execution policy is unnecessary.
+
+## Chrome extension development
+
+This is a **pairing-only localhost development build**, not a working proctor or student exam player.
+
+1. Run `npm ci`, then `npm run build:extension` at the repository root. The build uses pinned esbuild and shared safe schemas, checks the stable public ID/permissions/version and rejects server/Supabase client dependencies in the bundle graph. Chrome API types are a development dependency only.
+2. In laptop Google Chrome, open `chrome://extensions`, turn on Developer mode and choose **Load unpacked**. Select the exact `apps/extension/dist` folder. Confirm ID `micnaegjnmkjgfgfamcnbhiakoibppba` and the Tori owl-face icon. No Web Store registration or fee is needed.
+3. Run `npm run dev`. Open `http://127.0.0.1:3000`, not the `localhost` alias or another port. Log in as a verified Student and open **Extension setup** in the classroom navigation (`/student/extension`).
+4. Click **Check extension**. It should report that extension `0.1.0` responds and is not paired in this tab. The popup should show **Not paired**, a Tori setup link and the development limitation. If installing/reloading the extension while Tori is open, reload the Tori tab too.
+5. Activity-specific pairing is available only when the setup URL supplies valid `classId` and `activityId` query parameters; the server still checks ownership/enrollment/publication. Do not invent IDs or seed real students to test it. The next authenticated integration check must use bounded synthetic fixtures, normal teacher/student identities, the server-only key configured privately and explicit hosted-project selection. No start action is shown and no events are collected by this increment.
+
+After source changes, rebuild, click **Reload** for the extension in `chrome://extensions`, then reload Tori. Reload/update clears the local pairing; re-pair is required. Remove the extension through Chrome when no longer testing; forgetting local pairing does not end an attempt.
+
+Repeatable real-Chrome mechanics test:
+
+```powershell
+npm.cmd run build:extension
+npm.cmd run test:e2e -- tests/e2e/extension-pairing.spec.ts tests/e2e/pairing.spec.ts --workers=1
+```
+
+The extension test loads only the test build into an isolated temporary Chrome profile using the experimental pipe-only `Extensions.loadUnpacked` API (`--enable-unsafe-extension-debugging`, with Playwright's default extension-disable flag removed). It closes the profile and deletes its own temporary directory afterwards. It never attaches to personal Chrome, opens a debug TCP port, or uses Supabase accounts/keys. Installed Chrome must support this experimental API; it was verified with Chrome 158.0.8127.88. It checks actual worker/content-script origin, session-storage isolation, popup keyboard/compact layout, reload and local identity/logout cleanup against synthetic HTTP responses. This is not the hosted authenticated pairing gate, a focus/suspension test or capacity measurement.
+
+The complete suite passed with `npm.cmd run test:e2e -- --workers=1` (10 passed, 5 authenticated fixture cases skipped). On this laptop the default seven-worker run hit three 30-second navigation timeouts; no default timeout or worker setting was changed. Do not report the skipped authoring/grading fixtures as rerun.

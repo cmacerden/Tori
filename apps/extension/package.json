@@ -1,0 +1,14 @@
+{
+  "name": "@tori/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/build-extension.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tori/contracts": "*",
+    "zod": "4.6.7"
+  }
+}

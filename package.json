@@ -10,11 +10,13 @@
   },
   "workspaces": [
     "apps/web",
+    "apps/extension",
     "packages/contracts"
   ],
   "scripts": {
     "dev": "npm run dev --workspace @tori/web",
     "build": "npm run build --workspace @tori/web",
+    "build:extension": "npm run build --workspace @tori/extension",
     "start": "npm run start --workspace @tori/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
@@ -31,6 +33,8 @@
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@types/node": "24.19.2",
+    "@types/chrome": "0.3.7",
+    "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "pgsql-parser": "18.3.5",

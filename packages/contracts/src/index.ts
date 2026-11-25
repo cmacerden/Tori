@@ -7,4 +7,6 @@ export {
   monitoringVersion, extensionIdSchema, monitoringSecretSchema, pairingRequestSchema,
   pairingChallengeSchema, pairingRedemptionSchema, pairingCredentialSchema,
   monitoringContactSchema, monitoringContactResultSchema,
+  extensionStatusSchema, extensionCommandSchema, extensionPageRequestSchema, extensionPageReplySchema,
 } from "./monitoring";
+export type { ExtensionCommand, ExtensionStatus } from "./monitoring";

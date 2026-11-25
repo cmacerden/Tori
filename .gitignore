@@ -13,5 +13,6 @@ supabase/.branches/
 *.tsbuildinfo
 
 apps/web/public/welcome/
+apps/extension/dist/
 
 **/next-env.d.ts

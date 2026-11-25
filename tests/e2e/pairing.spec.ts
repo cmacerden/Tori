@@ -2,6 +2,12 @@ import { expect, test } from "@playwright/test";
 
 test.use({ trace: "off" });
 
+test("extension setup does not expose a signed-out student page", async ({ page }) => {
+  await page.goto("/student/extension");
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByRole("button", { name: "Pair for readiness" })).toHaveCount(0);
+});
+
 test("signed-out Chrome cannot pair, redeem or send contact from a website page", async ({ page }) => {
   await page.goto("/login");
   const results = await page.evaluate(async () => {

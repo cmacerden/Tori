@@ -22,3 +22,25 @@ export const monitoringContactResultSchema = z.discriminatedUnion("state", [
   z.object({ ...binding, state: z.literal("ready"), attemptId: z.null(), monitoringSessionId: z.null() }).strict(),
   z.object({ ...binding, state: z.literal("active"), attemptId: z.uuid(), monitoringSessionId: z.uuid() }).strict(),
 ]);
+
+export const extensionStatusSchema = z.object({
+  extensionId: extensionIdSchema, protocolVersion: z.literal(1), extensionVersion: z.literal("0.1.0"),
+  state: z.enum(["unpaired", "ready", "active"]), expiresAt: z.iso.datetime({ offset: true }).nullable(),
+  readinessId: z.uuid().nullable(), activityId: z.uuid().nullable(), attemptId: z.uuid().nullable(),
+}).strict();
+export const extensionCommandSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("identify"), studentId: z.uuid() }).strict(),
+  z.object({ type: z.literal("status"), studentId: z.uuid() }).strict(),
+  z.object({ type: z.literal("pair"), challenge: pairingChallengeSchema }).strict(),
+  z.object({ type: z.literal("clear") }).strict(),
+]);
+export const extensionPageRequestSchema = z.object({
+  channel: z.literal("tori:request"), requestId: z.uuid(), protocolVersion: z.literal(1), command: extensionCommandSchema,
+}).strict();
+const reply = { channel: z.literal("tori:response"), requestId: z.uuid(), protocolVersion: z.literal(1) };
+export const extensionPageReplySchema = z.discriminatedUnion("ok", [
+  z.object({ ...reply, ok: z.literal(true), status: extensionStatusSchema }).strict(),
+  z.object({ ...reply, ok: z.literal(false), message: z.string().min(1).max(160) }).strict(),
+]);
+export type ExtensionCommand = z.infer<typeof extensionCommandSchema>;
+export type ExtensionStatus = z.infer<typeof extensionStatusSchema>;

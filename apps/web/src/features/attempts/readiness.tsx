@@ -1,0 +1,53 @@
+"use client";
+import { useState } from "react";
+import { pairingChallengeSchema } from "@tori/contracts";
+import { requestExtension } from "./extension-bridge";
+
+export function ReadinessCheck({ studentId, target }: {
+  studentId: string; target?: { classId: string; activityId: string };
+}) {
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState("Check whether this Chrome profile can reach the extension.");
+  const [failed, setFailed] = useState(false);
+
+  async function check(action: "status" | "pair" | "clear") {
+    setBusy(true);
+    setFailed(false);
+    setFeedback(action === "pair" ? "Requesting authenticated pairing…" : "Checking the extension…");
+    try {
+      let status;
+      if (action === "pair" && target) {
+        const response = await fetch("/api/monitoring/pairing", {
+          method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(target),
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (!response.ok) throw new Error("Pairing unavailable. Check enrollment, server setup and your login.");
+        const challenge = pairingChallengeSchema.parse(await response.json());
+        if (challenge.studentId !== studentId || challenge.classId !== target.classId || challenge.activityId !== target.activityId) {
+          throw new Error("Pairing identity changed. Reload Tori before trying again.");
+        }
+        status = await requestExtension({ type: "pair", challenge });
+      } else {
+        status = await requestExtension(action === "clear" ? { type: "clear" } : { type: "status", studentId });
+      }
+      setFeedback(status.state === "unpaired" ?
+        `Extension ${status.extensionVersion} is responding. ${action === "clear" ? "This device's pairing was forgotten." : "Not paired to an attempt in this tab."}` :
+        `Last contact confirmed: ${status.state === "ready" ? "paired for readiness" : "attempt connected"}. Credential expires ${new Date(status.expiresAt!).toLocaleTimeString()}. This does not prove monitoring coverage.`);
+    } catch (error) {
+      setFailed(true);
+      setFeedback(error instanceof Error && !error.name.startsWith("Zod") ? error.message : "Pairing unavailable. Reload Tori and check extension setup.");
+    } finally { setBusy(false); }
+  }
+
+  return <section className="card" aria-labelledby="readiness-heading">
+    <h2 id="readiness-heading">Check this Chrome profile</h2>
+    <p>Pairing only: this does not start, submit or end an exam. Behavior monitoring is not implemented yet.</p>
+    <div className="quiz-actions">
+      <button className="button" disabled={busy} onClick={() => { void check("status"); }}>Check extension</button>
+      {target && <button className="button" disabled={busy} onClick={() => { void check("pair"); }}>Pair for readiness</button>}
+      <button className="button secondary" disabled={busy} onClick={() => { void check("clear"); }}>Forget pairing</button>
+    </div>
+    <p role="status" aria-live="polite" className={`message${failed ? " error" : ""}`}>{feedback}</p>
+  </section>;
+}

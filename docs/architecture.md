@@ -2,7 +2,7 @@
 
 Updated: 2026-11-19 (Asia/Singapore).
 
-**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact backend exists; the user confirmed its hosted migration and pairing/reservation/finalization rollback checks passed. There is no usable student exam player or extension yet; authenticated extension integration is unverified. Remaining monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
+**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact backend, pairing-only extension and setup UI exist; the user confirmed hosted SQL checks and the agent verified Chrome bridge/storage mechanics with synthetic responses. Authenticated hosted extension integration and the exam player remain pending. Remaining monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
 
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 
@@ -62,7 +62,7 @@ sequenceDiagram
 | Closure | Revoke active credential; allow separately authenticated, bounded uploads of previously observed events. |
 | Trust | Validate origin, supported extension identity, user, and attempt. An origin or attempt ID alone is insufficient. |
 
-Token lifetimes are defined in the protocol. Recovery delivery, unpacked-extension identity, minimum permissions and real extension behavior remain pending. Pairing does not make client observations tamper-proof.
+Token lifetimes, the stable unpacked ID and implemented narrow pairing permissions are defined in the protocol. Recovery delivery, observation permissions and authenticated real-backend extension behavior remain pending. Pairing does not make client observations tamper-proof.
 
 ## 3. Data relationships
 
@@ -212,7 +212,7 @@ Tori/
   README.md
 ```
 
-Web/contracts/Supabase paths contain foundation, quiz-authoring/publication, attempts/finalization and review/release source. The [implemented data model](data-model.md), [publication ADR](adr/0003-quiz-publication.md) and [grade-review ADR](adr/0004-grade-review.md) define snapshots, revision conflicts and release boundaries. Objective preparation is an explicit teacher action until the future player/finalization integration invokes grading. Extension paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
+Web/contracts/Supabase paths contain foundation, quiz-authoring/publication, attempts/finalization and review/release source. The [implemented data model](data-model.md), [publication ADR](adr/0003-quiz-publication.md) and [grade-review ADR](adr/0004-grade-review.md) define snapshots, revision conflicts and release boundaries. Objective preparation is an explicit teacher action until the future player/finalization integration invokes grading. Extension pairing, content bridge and popup paths now exist; focus/queue/recovery paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
 
 ## 8. Resolve before implementation/pilot
 
