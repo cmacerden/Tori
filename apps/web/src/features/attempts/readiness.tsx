@@ -11,6 +11,11 @@ export function ReadinessCheck({ studentId, target }: {
   const [failed, setFailed] = useState(false);
 
   async function check(action: "status" | "pair" | "clear") {
+    if (action === "pair" && !target) {
+      setFailed(true);
+      setFeedback("Choose an activity context below first. Pairing requires both a class ID and an activity ID.");
+      return;
+    }
     setBusy(true);
     setFailed(false);
     setFeedback(action === "pair" ? "Requesting authenticated pairing…" : "Checking the extension…");
@@ -22,7 +27,11 @@ export function ReadinessCheck({ studentId, target }: {
           headers: { "Content-Type": "application/json" }, body: JSON.stringify(target),
           signal: AbortSignal.timeout(10_000),
         });
-        if (!response.ok) throw new Error("Pairing unavailable. Check enrollment, server setup and your login.");
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          throw new Error(typeof body?.error === "string" && body.error.length <= 240 ?
+            body.error : "Pairing unavailable. Check enrollment, server setup and your login.");
+        }
         const challenge = pairingChallengeSchema.parse(await response.json());
         if (challenge.studentId !== studentId || challenge.classId !== target.classId || challenge.activityId !== target.activityId) {
           throw new Error("Pairing identity changed. Reload Tori before trying again.");
@@ -45,9 +54,18 @@ export function ReadinessCheck({ studentId, target }: {
     <p>Pairing only: this does not start, submit or end an exam. Behavior monitoring is not implemented yet.</p>
     <div className="quiz-actions">
       <button className="button" disabled={busy} onClick={() => { void check("status"); }}>Check extension</button>
-      {target && <button className="button" disabled={busy} onClick={() => { void check("pair"); }}>Pair for readiness</button>}
+      <button className="button" disabled={busy} onClick={() => { void check("pair"); }}>Pair for readiness</button>
       <button className="button secondary" disabled={busy} onClick={() => { void check("clear"); }}>Forget pairing</button>
     </div>
     <p role="status" aria-live="polite" className={`message${failed ? " error" : ""}`}>{feedback}</p>
+    {!target && <form action="/student/extension" method="get">
+      <p>Development activity context: enter the IDs from your test fixture. This does not start an exam or bypass enrollment checks.</p>
+      <label htmlFor="pairing-class">Class ID</label>
+      <input id="pairing-class" name="classId" required maxLength={36} aria-describedby="pairing-context-help" />
+      <label htmlFor="pairing-activity">Activity ID</label>
+      <input id="pairing-activity" name="activityId" required maxLength={36} aria-describedby="pairing-context-help" />
+      <p id="pairing-context-help">Both IDs must be valid UUIDs. Load the context, then select Pair for readiness.</p>
+      <button className="button secondary" type="submit">Use activity context</button>
+    </form>}
   </section>;
 }

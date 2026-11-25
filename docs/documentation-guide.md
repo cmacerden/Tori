@@ -55,5 +55,6 @@ Use short descriptive filenames, relative links, a status/date for design docume
 - [Security and privacy](security-and-privacy.md)
 - [ADR 0001](adr/0001-foundation.md)
 - [Monitoring protocol and current extension boundaries](monitoring-protocol.md)
+- [Hosted authenticated pairing check](hosted-pairing-check.md)
 
 These describe source boundaries; pending live checks are listed in the progress document.
