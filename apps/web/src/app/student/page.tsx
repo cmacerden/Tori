@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { requireActor } from "@/server/auth/actor";
-import { ClassForm } from "@/features/classes/forms";
-import { ClassList } from "@/features/classes/class-list";
+import { JoinClass } from "./join-class";
 export default async function StudentHome() {
-  const { actor, db } = await requireActor("student");
-  const { data, error } = await db.from("classes").select("id,name,created_at").order("created_at", { ascending: false });
-  return <><section className="welcome-banner"><h1>Hello, {actor.name}.</h1><p>Your classes, your next steps.</p></section><div className="dashboard-columns"><div><section className="card"><span className="pill">COMING UP</span><h2>No exams yet.</h2><p>Your published exams will appear here when exam features are connected.</p><p><Link href="/student/grades">View released grades</Link></p></section><section className="section-block"><h2>My classes{!error && <span className="count">{data?.length ?? 0}</span>}</h2>{error ? <p role="alert" className="message error">Classes could not be loaded. Refresh to try again.</p> : <ClassList classes={data ?? []} role="student" />}</section></div><aside className="card"><h2>Join your classroom</h2><ClassForm mode="join" /></aside></div></>;
+ const { actor, db } = await requireActor("student");
+ const { data, error } = await db.from("classes").select("id,name,created_at").order("created_at", { ascending: false });
+ return <div className="teacher-home"><header className="teacher-heading"><div><p className="teacher-kicker">YOUR CLASSROOM</p><h1>Welcome back, {actor.name}!</h1><p>Your classes, your next steps.</p></div><JoinClass /></header><section className="teacher-banner"><div><p className="teacher-kicker">YOUR CLASSROOM AT A GLANCE</p><h2>Ready to learn?</h2><p>Your teacher will share a class code to help you join.</p><Link href="/student/grades" className="teacher-banner-link">View released grades →</Link></div></section><section className="teacher-classes" id="classes"><div className="teacher-section-heading"><h2>Your classes</h2><Link href="/student/classes">View all →</Link></div>{error ? <p role="alert" className="message error">Classes could not be loaded. Refresh to try again.</p> : data?.length ? <div className="teacher-class-grid">{data.slice(0,3).map((item,index) => <Link href={'/student/classes/'+item.id} className="teacher-class-card" key={item.id}><div className={'teacher-class-accent teacher-accent-'+index%3}><h3>{item.name}</h3></div><p>Open classroom →</p></Link>)}</div> : <div className="teacher-empty"><h3>Your classroom starts here.</h3><p>Ask your teacher for a class code, then select Join a class.</p></div>}</section></div>;
 }

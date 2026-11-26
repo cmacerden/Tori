@@ -1,9 +1,11 @@
+import Link from "next/link";
+import Image from "next/image";
 import { requireActor } from "@/server/auth/actor";
-import { ClassForm } from "@/features/classes/forms";
-import { ClassList } from "@/features/classes/class-list";
+import { ClassCarousel } from "./class-carousel";
+import { CreateClass } from "./create-class";
 export default async function TeacherHome({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const { actor, db } = await requireActor("teacher");
   const { data, error } = await db.from("classes").select("id,name,created_at").eq("teacher_id", actor.id).order("created_at", { ascending: false });
   const { notice } = await searchParams;
-  return <><section className="welcome-banner"><h1>Welcome back, {actor.name}.</h1><p>A little preparation. A focused classroom.</p></section>{notice && <p role="alert" className="message error">We couldn’t update that class. Check its details and try again.</p>}<div className="dashboard-columns"><section><h2>My classes{!error && <span className="count">{data?.length ?? 0}</span>}</h2>{error ? <p role="alert" className="message error">Classes could not be loaded. Refresh to try again.</p> : <ClassList classes={data ?? []} role="teacher" />}</section><aside className="card"><h2>Create a class</h2><ClassForm mode="create" /></aside></div></>;
+  return <div className="teacher-home"><header className="teacher-heading"><div><p className="teacher-kicker">YOUR CLASSROOM</p><h1>Welcome back, {actor.name}!</h1><p>A little organization for a great day of teaching.</p></div><CreateClass /></header>{notice && <p role="alert" className="message error">We couldn’t update that class. Check its details and try again.</p>}<section className="teacher-banner"><div><p className="teacher-kicker">YOUR CLASSROOM AT A GLANCE</p><h2>Ready for a great week?</h2><p>Open a class to manage your quizzes and review grades.</p><Link href="/teacher/classes" className="teacher-banner-link">View classes →</Link></div><Image src="/teacher-owl.svg" alt="" width={151} height={170} /></section><ClassCarousel classes={data ?? []} error={!!error} /></div>;
 }
