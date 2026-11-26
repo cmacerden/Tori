@@ -1,12 +1,12 @@
 # Implementation progress
 
-Updated: 2026-11-25. Active checkout: original Tori folder, branch monitoring.
+Updated: 2026-11-27. Active checkout: original Tori folder, branch monitoring.
 
 | Stage | Status |
 | --- | --- |
 | 1. Foundation | Tasks 1, 3 and 4 checked. Task 2 remains open: password recovery fails after email delivery. |
 | 2. Built-in exams | Tasks 1–5 checked. Authoring, guarded attempt services, finalization and teacher/student grading verified. No real student exam start/player until Stage 3. |
-| 3. Chrome monitoring | Task 1 backend, pairing-only extension and readiness UI implemented; hosted SQL and synthetic-server Chrome mechanics pass. Authenticated hosted pairing/start and post-wrapper concurrency remain pending. No player/observations yet. |
+| 3. Chrome monitoring | Tasks 1–2 partial. Hosted readiness pairing, SQL-role start/resume and bounded concurrent-start safety user-confirmed. Active-only local focus journal exists; clearer manual harness checked. Minimize/sleep/notification evidence, delivery/recovery and player remain pending. |
 | 4–5 | Not started. |
 
 Implemented source: public/account pages, verified actor guards, immutable role setup, class creation/editing, random rotatable invite codes, immediate enrollment, ownership/RLS migrations and role dashboards.
@@ -125,3 +125,82 @@ Hosted concurrency first run failed before seeding: the user reported SQLSTATE `
 User-confirmed post-wrapper concurrency follow-up: after confirming zero seed/attempt rows from the failed run, the user reran the corrected seed and reported successful commit. Ten simultaneous authenticated student HTTP starts returned one success and nine `42501` denials. Read-only hosted SQL then showed **one attempt, one monitoring session and one bound credential** for the synthetic activity. The first successful binding revokes competing pre-issued credentials, so nine denials are expected rather than nine resumes. The probe assertion was corrected to allow only revoked-credential denials while requiring one first reservation and no duplicate attempts/sessions; the corrected probe was not rerun. This is evidence against double reservation under this bounded race, not a complete browser start flow or capacity claim. Synthetic cleanup and any remaining Task 1 negative browser checks remain pending; Task 1 stays unchecked.
 
 User-confirmed cleanup follow-up: the hosted `tests/db/hosted-browser-cleanup.sql` returned `remaining_synthetic_users = 0`. This confirms the two disposable auth users were removed according to the cleanup query; the agent did not inspect hosted tables or run the cleanup. The bounded pairing/concurrency fixture is no longer available for further browser negatives without recreation. Task 1 remains unchecked: authenticated browser start is not exposed yet, and negative real-Chrome pairing checks (wrong identity/activity/origin/version, replay/expiry) are not all confirmed against hosted APIs.
+
+## Stage 3 Task 2 — local focus observation (2026-11-25, partial)
+
+The user approved adding `notifications`. Implemented strict local observation/context contracts, a pure elapsed-time focus reducer and synchronous MV3 Chrome adapters. Only a validated **active** server contact supplies attempt/session context; provisional readiness never collects behavior. Window/tab/minimize/closed-target signals merge into one departure; all signals must clear before return. Ambiguous window focus settles after 250 ms without shifting the original timestamp. At least 5,000 observed milliseconds produces one critical event, including when return beats a delayed threshold callback; 4,999 ms and fractional values below 5,000 remain brief.
+
+Capabilities remain session-only. The credential-free local journal is restricted to trusted extension contexts, bounded at 5,000 observations with an explicit loss counter, and expires records after 24 hours on the next worker check. Persist departure/warning attempts before requesting notifications; denied/failed/accepted API outcomes never claim the alert was seen. Observer writes share pairing's serialization so logout/account cleanup cannot be undone by late writes. Same-student re-pair/update/browser exit retains unsent records; explicit Forget/logout/another identity clears them, including when browser exit has already removed the capability. Expired/rejected credentials stop collection without silently deleting pending records.
+
+Corrected the initial draft before this handoff: it incorrectly observed provisional readiness, used nullable attempt context, allowed window focus alone to end a tab departure, inferred continuous absence from stopped-worker elapsed time, and silently trimmed queue overflow. The final reducer records unknown intervals without durations on worker recovery, clock anomalies or delayed observation. The local uncertainty event is not the future >30-second transport-gap classification.
+
+Agent-run verification: **144 unit tests across 24 files**, workspace typecheck, lint, extension bundle/stable-ID/permission checks and production webpack build passed. Three focused Chrome tests passed with `npm.cmd run test:e2e -- tests/e2e/extension-pairing.spec.ts tests/e2e/pairing.spec.ts --workers=1`. The installed-Chrome synthetic-server test proves readiness produces no records; active tab departure/one critical/return; active refresh; actual worker termination via CDP and wake through a tab event; trusted local/session isolation; logout cleanup; and retained journal/session-token loss after closing/reopening the isolated Chrome profile. The pipe-only test extension must be explicitly loaded again after browser restart; retaining the same public ID preserves its journal. No worker DevTools window was opened. Unit adapters cover notification denial/failure, storage failure, clock/late-execution uncertainty, overflow, expiry, serialized cleanup and distinguishing an observed tab-close event from a target merely missing/moved from its window. Documentation check: 71 local links/Markdown anchors resolved across the 11 touched documents; existing diagrams were not changed or rerendered.
+
+No hosted writes/migration, secret-file reads, real student data or capacity probes were performed. Physical laptop sleep/wake, minimize/other-app focus, natural idle-worker suspension and OS notification visibility/denial are **not checked**, not user-confirmed passes. The complete authenticated player/start/stop lifecycle, target navigation handling, credential renewal, ingestion/acknowledgements, server gap classification, authenticated late recovery and reports remain Tasks 3–5 work. Task 2 stays unchecked; no monitoring-coverage claim. Protocol/architecture, setup/privacy notes and [ADR 0006](adr/0006-local-focus-observation.md) describe the partial boundary.
+
+### Physical-check harness and natural idle calibration
+
+Added `tests/manual/focus-chrome.mjs` and [manual instructions](manual-focus-check.md). The harness opens only a fresh temporary Chrome profile and supplies bounded synthetic responses through its own loopback response-only proxy; it never forwards HTTP or HTTPS CONNECT requests. Its per-run nonce protects the test-page read/reset/finish controls. No real server, login, environment file, hosted fixture or production Start bypass is involved. Only synthetic redacted journal fields appear in the page/finish summary, not credentials or a claimed test verdict. Closing/finishing removes the owned temporary profile and proxy.
+
+The first Playwright-driven self-check **failed** to observe natural idle termination within 65 seconds. Inspection of the installed Playwright implementation confirmed that it automatically attaches to service workers, which changes suspension behavior. Replaced only this test driver with direct pipe CDP: attach the test document, never the worker, and assert worker targets report `attached: false`. Fixed the experimental storage command's browser-context requirement by sending it through the document session.
+
+Agent-run `node tests/manual/focus-chrome.mjs --smoke` then **passed**: synthetic active binding, blocked website-origin contact and HTTPS escape, natural idle termination without keepalive polling/forced termination, real tab-event wake, recovered uncertainty, exactly one critical at an observed duration of at least five seconds, return and journal-view control. `node --check tests/manual/focus-chrome.mjs`, lint and all **144 unit tests** also passed. This closes the **headless natural-idle mechanics** evidence gap, not the remaining physical laptop/OS checks. No production web/extension source changed in this harness increment; the earlier production/extension builds and focused Chrome checks were not repeated for it.
+
+Physical other-app focus, minimize, laptop sleep/wake, native notification visibility/suppression and actual Chrome permission-denied behavior still need explicit confirmation. Task 2 remains unchecked; do not interpret the self-check or synthetic journal as a user-confirmed result or monitoring-coverage proof.
+
+### User feedback and testing hold (2026-11-26)
+
+The user confirmed **Works** for the short/long other-application focus case. Minimize was **inconclusive** (“i cant confirm it clearly”); sleep/wake was **inconclusive** (“im not sure about the outcome”); notifications were **Not checked**. These are not passes for minimize/sleep or evidence of notification denial.
+
+Started a test-only plain-language count/frozen-result refinement because the raw journal was difficult to interpret. That latest harness UI revision has **not been syntax/lint/smoke rechecked**; the earlier successful natural-idle self-check predates this refinement. The user then explicitly requested holding the tests. Testing is **paused**; a graceful close was requested for only the owned isolated Chrome test window. No further checks were run after that request. Do not resume tests or reopen the harness until the user asks; when resumed, verify the latest harness revision before requesting another physical case. Task 2 stays unchecked.
+
+Handoff update (2026-11-26): the isolated test window subsequently closed and its background harness completed. Its last output was “Chrome closed before the final journal read,” so no additional physical outcome or final counts were established. Updated [next-session handoff](session-handoff.md) with the explicit testing hold, per-case user feedback, dirty/new-file map, unverified totals/freeze controls and permission-gated continuation. Documentation-only handoff work did not resume tests, builds or browser sessions; no commit/push was made.
+
+### Resumed harness verification (2026-11-26)
+
+The user requested reopening localhost/reviewing the current state and explicitly chose **Resume harness checks** in the interactive question, lifting the prior testing hold. Started `npm.cmd run dev` and opened the normal login page separately from the test harness. Preserved the uncommitted focus increment and unrelated `welcome-site/.openai/`.
+
+The first rerun found one failing restart unit test: `vi.clearAllTimers()` resets the fake clock to its initial real date; deriving wake time from that reset date accidentally simulated over 24 hours, expiring the journal. The test now captures its intended wake timestamp from the observer before clearing timers. No production retention rule or observer behavior was weakened. All **144 unit tests** then passed; lint, Node syntax and extension build passed.
+
+The latest harness `--smoke` passed readable totals, **Stop and show result**, capability removal, natural unattached worker idle stop/wake, recovery uncertainty, exactly one critical/return and journal immutability after leaving the frozen target. Aligned the page/manual guide with stopping before returning to OpenCode; technical JSON is optional. These checks verify the previously unfinished refinement, not a physical minimize/sleep/notification pass. Next manual case is **minimize only**, followed separately by sleep/wake and notifications. Tasks 1–2 remain unchecked; no hosted writes, new permissions, production Start action, commit or push were made in this continuation.
+
+### Minimize regression and correction (2026-11-27)
+
+The user confirmed testing the isolated window after reset, but reported **0 departures / 0 critical / 0 returns**, with no unknown or dropped records. This is not a minimize pass. A test-only native-window control and `--minimize-check` reproduced the empty journal even though Chrome confirmed `minimized` then `normal`. The adapter did not listen for window-bounds changes; on this Windows Chrome path, focus events alone were insufficient. Added synchronous `chrome.windows.onBoundsChanged` sampling without adding permissions or collecting other-window contents. A regression covers bounds-only minimize/restore and merged counts.
+
+After rebuilding the extension, the headed native-window check passed twice: **1 departure / 1 critical / 1 return**, about **6.02 seconds**, no unknown intervals, duplicate criticals or dropped events. The latest check clicks the page control and verifies its frozen readable result, not just the helper. The fixture proxy also handles reset sockets while rejecting HTTPS tunnels, avoiding an unhandled `ECONNRESET` seen in the first native-check attempt. All **145 unit tests**, workspace typechecks, lint, Node syntax, extension build, three focused Chrome tests and the headless natural-idle/freeze smoke check passed after the adapter fix. The production web build was not rerun; web source was unchanged in this continuation.
+
+Closed the old owned test harness through its protected Finish action; its empty frozen result was retained as a failed observation attempt, not a new pass. Personal Chrome and hosted data were untouched. The corrected physical minimize outcome is still awaiting user confirmation; sleep/wake and notification checks remain pending. Tasks 1–2 remain unchecked.
+
+User-confirmed corrected minimize follow-up: the user selected **Works** after
+clicking **Run six-second minimize** in the rebuilt isolated Chrome window. They
+confirmed native minimize/restore and frozen **1 departure / 1 critical / 1 return**
+(~6 seconds), with no unknown intervals, duplicate criticals or dropped records.
+This is a user-confirmed harness-driven native minimize case, not a physical
+sleep/wake or notification-visibility result. Next physical check is sleep/wake;
+Task 2 remains unchecked. Changes are uncommitted and nothing was pushed.
+
+User-reported physical sleep/wake follow-up: in the isolated synthetic test, the
+user reported the frozen summary **0 departures, 0 critical events, 0 returns,
+1 unknown interval with duration not measured, no duplicate critical events and
+0 dropped records**. The reported summary is consistent with preserving unknown
+coverage rather than inventing a continuous departure during sleep. This is a
+user-reported outcome, not evidence of notification visibility, delivery, or
+complete monitoring coverage. Task 2 remains unchecked; notification checks and
+the other remaining Stage 3 gates are still pending.
+
+User-confirmed notification visibility: during the isolated synthetic six-second
+minimize case, the user reported **Yes, I saw it** for the visible “Return to your
+Tori exam” notification. The user did not report the warning API outcome or test
+OS suppression / Chrome permission denial; do not infer either. Task 2 stays
+unchecked pending the remaining required checks and integrated monitoring.
+
+User-reported notification-suppression exercise: following the instruction to
+temporarily turn off Chrome notifications in Windows, the user reported **no
+visible warning** and a frozen summary of **1 departure / 1 critical / 1 return**,
+12.7 seconds observed away, zero unknown intervals, no duplicate criticals, zero
+dropped records, and warning API result **accepted**. API acceptance is not
+evidence of visibility or actual Chrome permission denial. The user confirmed
+restoring the original Windows notification setting. Task 2 remains
+unchecked; Chrome's actual permission-denied outcome remains unverified in real
+Chrome.

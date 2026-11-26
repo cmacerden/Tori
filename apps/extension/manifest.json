@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Tori — Exam pairing (development)",
-  "description": "Pairs this Chrome profile with a Tori exam. Behavior monitoring is not implemented yet.",
+  "description": "Pairs this Chrome profile with a Tori exam and records focus departures. Delivery and reports are not implemented yet.",
   "version": "0.1.0",
   "minimum_chrome_version": "120",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvrnJDfo6t9Db8g8kJkuN6kUJdFWcuUlD+/bnZkz4UBQ2HzRyQvcN4y4ZcnkH9b6WkiUMkkrpkzT0914O6QBQBN9mo4lV5TOtQmLZtROrpHl2zdKt/TuwPgPPO7E1t79H/wAtKHkbyFoutLyazyIwhs2B3ZFbDzXgZxb+/R0pQXjCXsc1+BqBMEiU0TI7M3+NrxRqRg7oCQM/RgPZjRRdgvV3+rOltOVH9gGXHoQGmPNtqxY4Bm1VDUNEYkeRYEejT9LZOKttFLUesh3vQr4pi7NOiNPHOXCebMd0J5zdGnk794/P7uSvF/SMIeTPIjsyoJrycwUiZWYKI8Bo5dNPhwIDAQAB",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
-  "permissions": ["storage"],
+  "permissions": ["storage", "notifications"],
   "host_permissions": ["http://127.0.0.1:3000/*"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [{

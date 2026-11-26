@@ -2,7 +2,7 @@
 
 Updated: 2026-11-19 (Asia/Singapore).
 
-**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact backend, pairing-only extension and setup UI exist; the user confirmed hosted SQL checks and the agent verified Chrome bridge/storage mechanics with synthetic responses. Authenticated hosted extension integration and the exam player remain pending. Remaining monitoring, Forms and deployment sections remain proposed. The separate welcome preview is preserved.
+**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact backend, extension and setup UI exist; hosted readiness pairing and bounded SQL/HTTP checks were user-confirmed. A local active-attempt focus reducer/journal now has unit and synthetic-server Chrome evidence, including worker/browser restarts; physical focus/sleep checks remain pending. Complete browser start, delivery/recovery, the exam player, Forms and deployment remain pending. The separate welcome preview is preserved.
 
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 
@@ -38,7 +38,7 @@ Version 1 has Student and Teacher roles. It excludes webcam/audio/screen capture
 
 ## 2. Website-extension connection
 
-**Pairing backend implemented in source, extension integration unverified:** authenticate first; bind monitoring to one student, activity, attempt, and session. Exact implemented endpoints, budgets and pending gates live in the [monitoring protocol](monitoring-protocol.md); the server-only capability boundary is recorded in [ADR 0005](adr/0005-monitoring-pairing.md). The following sequence is not evidence of a working extension.
+**Pairing/readiness implemented; complete exam flow pending:** authenticate first; bind monitoring to one student, activity, attempt, and session. Exact implemented endpoints, budgets and pending gates live in the [monitoring protocol](monitoring-protocol.md); the server-only capability boundary is recorded in [ADR 0005](adr/0005-monitoring-pairing.md). The following sequence describes the intended full integration, not a working player.
 
 ```mermaid
 sequenceDiagram
@@ -62,7 +62,7 @@ sequenceDiagram
 | Closure | Revoke active credential; allow separately authenticated, bounded uploads of previously observed events. |
 | Trust | Validate origin, supported extension identity, user, and attempt. An origin or attempt ID alone is insufficient. |
 
-Token lifetimes, the stable unpacked ID and implemented narrow pairing permissions are defined in the protocol. Recovery delivery, observation permissions and authenticated real-backend extension behavior remain pending. Pairing does not make client observations tamper-proof.
+Token lifetimes, the stable unpacked ID and narrow observation/notification permissions are defined in the protocol. Authenticated recovery delivery and the complete browser start remain pending. Pairing does not make client observations tamper-proof.
 
 ## 3. Data relationships
 
@@ -148,6 +148,8 @@ Verification can finish after monitoring ends without reopening it. Teacher clos
 
 ## 6. Monitoring rules and recovery
 
+Local focus collection is partially implemented; its active-only binding, durable journal and conservative uncertainty behavior are defined in the [protocol](monitoring-protocol.md#local-focus-observations-task-2-partial) and [ADR 0006](adr/0006-local-focus-observation.md). Delivery, server gap classification, authenticated late recovery and the complete monitored player below remain proposed.
+
 Leaving means activating another tab/window, minimizing the exam window, or focusing another application.
 
 ```mermaid
@@ -212,7 +214,7 @@ Tori/
   README.md
 ```
 
-Web/contracts/Supabase paths contain foundation, quiz-authoring/publication, attempts/finalization and review/release source. The [implemented data model](data-model.md), [publication ADR](adr/0003-quiz-publication.md) and [grade-review ADR](adr/0004-grade-review.md) define snapshots, revision conflicts and release boundaries. Objective preparation is an explicit teacher action until the future player/finalization integration invokes grading. Extension pairing, content bridge and popup paths now exist; focus/queue/recovery paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
+Web/contracts/Supabase paths contain foundation, quiz-authoring/publication, attempts/finalization and review/release source. The [implemented data model](data-model.md), [publication ADR](adr/0003-quiz-publication.md) and [grade-review ADR](adr/0004-grade-review.md) define snapshots, revision conflicts and release boundaries. Objective preparation is an explicit teacher action until the future player/finalization integration invokes grading. Extension pairing, content bridge, popup and local focus/journal paths now exist; delivery/recovery paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
 
 ## 8. Resolve before implementation/pilot
 

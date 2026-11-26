@@ -17,6 +17,7 @@ const sender = {
 } as chrome.runtime.MessageSender;
 const request = (command: unknown) => ({ channel: "tori:request", requestId: "a0310000-0000-4000-8000-000000000061", protocolVersion: 1, command });
 const storage: Record<string, unknown> = {};
+const local: Record<string, unknown> = {};
 const fetchMock = vi.fn();
 let handle: typeof import("../../apps/extension/src/background/pairing")["handleExtensionRequest"];
 
@@ -24,6 +25,7 @@ beforeEach(async () => {
   vi.resetModules();
   fetchMock.mockReset();
   for (const key of Object.keys(storage)) delete storage[key];
+  for (const key of Object.keys(local)) delete local[key];
   vi.stubGlobal("fetch", fetchMock);
   vi.stubGlobal("chrome", {
     runtime: { id: extensionId, getURL: (path: string) => `chrome-extension://${extensionId}/${path}` },
@@ -31,6 +33,9 @@ beforeEach(async () => {
       get: vi.fn(async (key: string) => ({ [key]: storage[key] })),
       set: vi.fn(async (value: Record<string, unknown>) => { Object.assign(storage, value); }),
       remove: vi.fn(async (key: string) => { delete storage[key]; }),
+    }, local: {
+      get: vi.fn(async (key: string) => ({ [key]: local[key] })),
+      remove: vi.fn(async (key: string) => { delete local[key]; }),
     } },
   });
   handle = (await import("../../apps/extension/src/background/pairing")).handleExtensionRequest;
@@ -88,6 +93,9 @@ it("requires same-account, same-tab contact and rejects mismatched server bindin
     attemptId: "a0310000-0000-4000-8000-000000000051", monitoringSessionId: "a0310000-0000-4000-8000-000000000052",
   }));
   expect(await handle(request({ type: "status", studentId }), sender)).toMatchObject({ state: "active", readinessId });
+  expect(storage.binding).toMatchObject({ active: {
+    attemptId: "a0310000-0000-4000-8000-000000000051", monitoringSessionId: "a0310000-0000-4000-8000-000000000052",
+  } });
   expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe(`Bearer ${credential.credential}`);
   fetchMock.mockResolvedValueOnce(Response.json({
     ...credential, credential: undefined, state: "ready", attemptId: null, monitoringSessionId: null,
@@ -109,8 +117,10 @@ it("keeps credentials during transport failure but clears them after server reje
 
 it("clears a previous account on identify and permits clear from the login page", async () => {
   await pair();
+  local.observer = { context: { studentId }, observations: ["synthetic"] };
   await handle(request({ type: "identify", studentId: "a0310000-0000-4000-8000-000000000003" }), sender);
   expect(storage.binding).toBeUndefined();
+  expect(local.observer).toBeUndefined();
   await pair();
   await handle(request({ type: "clear" }), { ...sender, url: origin + "/login" });
   expect(storage.binding).toBeUndefined();
@@ -121,7 +131,25 @@ it("allows only the extension's own popup to inspect or forget pairing", async (
   expect(await handle({ type: "popup-status" }, popup)).toMatchObject({ state: "unpaired" });
   await expect(handle({ type: "popup-status" }, sender)).rejects.toThrow();
   await pair();
+  local.observer = { context: { studentId }, observations: ["synthetic"] };
   expect(await handle({ type: "popup-clear" }, popup)).toMatchObject({ state: "unpaired" });
+  expect(storage.binding).toBeUndefined();
+  expect(local.observer).toBeUndefined();
+});
+
+it("retains this student's queue on re-pair, but removes another student's queue", async () => {
+  local.observer = { context: { studentId }, observations: ["synthetic"] };
+  await pair();
+  expect(local.observer).toBeDefined();
+  local.observer = { context: { studentId: "a0310000-0000-4000-8000-000000000003" } };
+  await pair();
+  expect(local.observer).toBeUndefined();
+});
+
+it("clears another account's journal on identify even after browser exit removed the capability", async () => {
+  local.observer = { context: { studentId }, observations: ["synthetic"] };
+  await handle(request({ type: "identify", studentId: "a0310000-0000-4000-8000-000000000003" }), sender);
+  expect(local.observer).toBeUndefined();
   expect(storage.binding).toBeUndefined();
 });
 

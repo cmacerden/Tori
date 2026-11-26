@@ -21,3 +21,5 @@ The web server now needs `SUPABASE_SERVICE_ROLE_KEY` for these two extension ope
 Fifteen-minute active credentials require renewal/re-pair before expiry. This increment implements re-pair plus same-attempt resume and trusted session-only extension storage, but not automatic renewal. Cleanup, authenticated hosted extension proof and the remaining monitoring/player work remain gates; see the [protocol status](../monitoring-protocol.md).
 
 Extension follow-up: use a Manifest V3 TypeScript bundle with only `storage` and the exact localhost Tori host permission. A public manifest key pins the unpacked ID; it is not a signing secret or client attestation. Content/worker checks are independent, and the page gets no usable monitoring token. Pair/contact/forget requests serialize to preserve logout/account clearing across in-flight responses. The popup and setup page explicitly distinguish pairing/contact from monitoring coverage.
+
+Task 2 extends the pairing-only permission/storage boundary with user-approved notifications and a separate trusted local observation journal; see [ADR 0006](0006-local-focus-observation.md). Capabilities remain session-only.

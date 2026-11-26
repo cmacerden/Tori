@@ -10,7 +10,7 @@ const manifest = JSON.parse(await readFile(new URL("manifest.json", extension), 
 const id = [...createHash("sha256").update(Buffer.from(manifest.key, "base64")).digest("hex").slice(0, 32)]
   .map(value => String.fromCharCode(97 + parseInt(value, 16))).join("");
 assert.equal(id, "micnaegjnmkjgfgfamcnbhiakoibppba", "The supported unpacked ID must stay stable.");
-assert.deepEqual(manifest.permissions, ["storage"]);
+assert.deepEqual(manifest.permissions, ["storage", "notifications"]);
 assert.deepEqual(manifest.host_permissions, ["http://127.0.0.1:3000/*"]);
 assert.deepEqual(manifest.content_scripts[0].matches, manifest.host_permissions);
 assert.equal(manifest.content_scripts[0].all_frames, false);

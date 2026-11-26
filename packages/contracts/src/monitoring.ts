@@ -34,9 +34,26 @@ export const extensionCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("pair"), challenge: pairingChallengeSchema }).strict(),
   z.object({ type: z.literal("clear") }).strict(),
 ]);
+export const observationSignalSchema = z.enum(["tab-switched", "tab-closed", "window-blurred", "window-closed"]);
+export const observationContextSchema = z.object({
+  studentId: z.uuid(), activityId: z.uuid(), attemptId: z.uuid(), monitoringSessionId: z.uuid(), connectionId: z.uuid(),
+}).strict();
+export const monitoringObservationSchema = z.object({
+  ...observationContextSchema.shape,
+  id: z.uuid(), sequence: z.number().int().positive(),
+  kind: z.enum(["departure", "return", "critical", "coverage-interrupted", "warning"]),
+  departureId: z.uuid().nullable(), departureAt: z.iso.datetime({ offset: true }).nullable(),
+  observedAt: z.iso.datetime({ offset: true }), durationMs: z.number().int().nonnegative().nullable(),
+  signals: z.array(observationSignalSchema).max(4),
+  recovered: z.boolean(), clockAnomaly: z.boolean(),
+  warning: z.enum(["attempted", "accepted", "denied", "failed"]).nullable(),
+}).strict();
 export const extensionPageRequestSchema = z.object({
   channel: z.literal("tori:request"), requestId: z.uuid(), protocolVersion: z.literal(1), command: extensionCommandSchema,
 }).strict();
+export type MonitoringObservation = z.infer<typeof monitoringObservationSchema>;
+export type ObservationSignal = z.infer<typeof observationSignalSchema>;
+export type ObservationContext = z.infer<typeof observationContextSchema>;
 const reply = { channel: z.literal("tori:response"), requestId: z.uuid(), protocolVersion: z.literal(1) };
 export const extensionPageReplySchema = z.discriminatedUnion("ok", [
   z.object({ ...reply, ok: z.literal(true), status: extensionStatusSchema }).strict(),

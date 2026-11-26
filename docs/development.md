@@ -25,7 +25,7 @@ Hosted email must be checked separately. Supabase's default sender has restricti
 | `npm run build` | Production build. |
 | `npm run db:syntax` | Statement parsing; does not execute SQL functions or RLS. |
 | `npm run test:e2e` | Public/account UI and anonymous guards. Authenticated quiz tests are opt-in with synthetic fixtures. |
-| `npm run build:extension` | Bundle the pairing-only development extension into ignored `apps/extension/dist`. |
+| `npm run build:extension` | Bundle the development extension into ignored `apps/extension/dist`. |
 
 After connection, use synthetic teacher/student accounts to test ownership, enrollment, code rotation/removal, role races and forbidden access. Check email recovery, keyboard use, long names and 200% zoom.
 
@@ -117,7 +117,7 @@ The signed-out grading check runs without the hosted fixture. A skipped authenti
 
 ## Monitoring pairing backend checks
 
-Status: Stage 3 Task 1 backend implemented; the user confirmed its hosted migration and pairing/reservation/finalization rollback checks passed on 2026-11-25. A pairing-only extension and setup page now exist; authenticated hosted extension integration and the exam player remain pending. Do not enable student exam starts.
+Status: Stage 3 Task 1 backend implemented; the user confirmed its hosted migration, pairing/reservation/finalization rollback checks and real readiness pairing on 2026-11-25. The extension/setup page and partial local active-attempt observer exist; complete authenticated browser start, physical focus/sleep checks, event delivery and the exam player remain pending. Do not enable student exam starts.
 
 1. In the selected **development** project's SQL Editor, apply the unapplied [`202611190007_monitoring_protocol.sql`](../supabase/migrations/202611190007_monitoring_protocol.sql) once. This adds private challenge/credential tables, service-role-only redemption/contact RPCs and an atomic binding wrapper around the existing reservation function. Do not rerun older migrations.
 2. Run the whole [`tests/db/pairing.sql`](../tests/db/pairing.sql) separately. It uses bounded synthetic identities inside one transaction and ends with `ROLLBACK`. Report whether it finishes without errors or `FAILED:`; do not share challenge/credential values. Then rerun the existing `tests/db/attempt-start.sql` and `tests/db/answer-finalization.sql` rollback checks to verify reservation/finalization compatibility.
@@ -129,15 +129,15 @@ Protocol/security details and remaining Chrome gates: [monitoring protocol](moni
 
 ## Chrome extension development
 
-This is a **pairing-only localhost development build**, not a working proctor or student exam player.
+This is a **localhost development build with partial local focus observation**, not a working proctor or student exam player. Readiness pairing collects no behavior. Only a validated active-attempt contact enables the private journal; delivery is not implemented.
 
 1. Run `npm ci`, then `npm run build:extension` at the repository root. The build uses pinned esbuild and shared safe schemas, checks the stable public ID/permissions/version and rejects server/Supabase client dependencies in the bundle graph. Chrome API types are a development dependency only.
 2. In laptop Google Chrome, open `chrome://extensions`, turn on Developer mode and choose **Load unpacked**. Select the exact `apps/extension/dist` folder. Confirm ID `micnaegjnmkjgfgfamcnbhiakoibppba` and the Tori owl-face icon. No Web Store registration or fee is needed.
 3. Run `npm run dev`. Open `http://127.0.0.1:3000`, not the `localhost` alias or another port. Log in as a verified Student and open **Extension setup** in the classroom navigation (`/student/extension`).
 4. Click **Check extension**. It should report that extension `0.1.0` responds and is not paired in this tab. The popup should show **Not paired**, a Tori setup link and the development limitation. If installing/reloading the extension while Tori is open, reload the Tori tab too.
-5. Activity-specific pairing needs valid `classId` and `activityId` query parameters (or the development context fields on the plain setup page); the server still checks enrollment and publication. Do not invent IDs or seed real students to test it. Use bounded synthetic fixtures, normal teacher/student identities, the server-only key configured privately and explicit hosted-project selection. No start action is shown and no events are collected by this increment.
+5. Activity-specific pairing needs valid `classId` and `activityId` query parameters (or the development context fields on the plain setup page); the server still checks enrollment and publication. Do not invent IDs or seed real students to test it. Use bounded synthetic fixtures, normal teacher/student identities, the server-only key configured privately and explicit hosted-project selection. No start action is shown and readiness alone collects no events. The `notifications` permission is now requested; denial must not stop durable observation.
 
-After source changes, rebuild, click **Reload** for the extension in `chrome://extensions`, then reload Tori. Reload/update clears the local pairing; re-pair is required. Remove the extension through Chrome when no longer testing; forgetting local pairing does not end an attempt.
+After source changes, rebuild, click **Reload** for the extension in `chrome://extensions`, then reload Tori. Reload/update clears the session pairing, but preserves the private unsent journal; re-pair is required. Forget pairing/logout clears both. An extension `!` badge means local observation encountered a persistence/API error, not a cheating finding. Remove the extension through Chrome when no longer testing; forgetting local pairing does not end an attempt.
 
 Pairing setup troubleshooting: the plain `/student/extension` page now keeps **Pair for readiness** visible and offers development class/activity ID entry when the URL has no valid context. This does not bypass enrollment or expose a student exam start. If pairing reports missing/invalid `TORI_EXTENSION_ID`, set that non-secret variable to `micnaegjnmkjgfgfamcnbhiakoibppba` in the web app's private environment and restart the dev server. Never paste environment-file contents or elevated keys into chat. Stage-specific pairing errors distinguish configuration, origin, verified login and database challenge denial without returning raw database errors.
 
@@ -148,6 +148,8 @@ npm.cmd run build:extension
 npm.cmd run test:e2e -- tests/e2e/extension-pairing.spec.ts tests/e2e/pairing.spec.ts --workers=1
 ```
 
-The extension test loads only the test build into an isolated temporary Chrome profile using the experimental pipe-only `Extensions.loadUnpacked` API (`--enable-unsafe-extension-debugging`, with Playwright's default extension-disable flag removed). It closes the profile and deletes its own temporary directory afterwards. It never attaches to personal Chrome, opens a debug TCP port, or uses Supabase accounts/keys. Installed Chrome must support this experimental API; it was verified with Chrome 158.0.8127.88. It checks actual worker/content-script origin, session-storage isolation, popup keyboard/compact layout, reload and local identity/logout cleanup against synthetic HTTP responses. This is not the hosted authenticated pairing gate, a focus/suspension test or capacity measurement.
+The extension test loads only the test build into an isolated temporary Chrome profile using the experimental pipe-only `Extensions.loadUnpacked` API (`--enable-unsafe-extension-debugging`, with Playwright's default extension-disable flag removed). It closes the profile and deletes its own temporary directory afterwards. It never attaches to personal Chrome, opens a debug TCP port, or uses Supabase accounts/keys. Installed Chrome must support this experimental API; it was verified with Chrome 158.0.8127.88. It checks worker/content-script origin, trusted session/local storage isolation, popup keyboard/compact layout, identity/logout cleanup and synthetic active-attempt focus. Active checks include tab departure/critical/return, refresh, forced worker stop/restart, and retained local observations after closing/reopening Chrome while the credential disappears. It does not verify hosted start, actual laptop sleep, other-app/minimize focus, OS notification visibility or capacity.
+
+For the remaining physical checks, use the [isolated manual Chrome harness](manual-focus-check.md). It needs no dev server, hosted fixture or login and does not change the installed extension in personal Chrome. Its separate `--smoke` self-check waits for natural worker idle termination rather than forcibly killing the worker.
 
 The complete suite passed with `npm.cmd run test:e2e -- --workers=1` (10 passed, 5 authenticated fixture cases skipped). On this laptop the default seven-worker run hit three 30-second navigation timeouts; no default timeout or worker setting was changed. Do not report the skipped authoring/grading fixtures as rerun.
