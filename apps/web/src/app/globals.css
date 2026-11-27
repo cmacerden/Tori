@@ -120,6 +120,12 @@ button:disabled { opacity: .65; cursor: wait; }
 .auth-fields label { font-size: 14px; line-height: 19px; margin: 0 0 8px; font-weight: 600; }
 .auth-fields input, .auth-fields select { height: 50px; padding: 0 16px; border: 1px solid #eee4de; border-radius: 10px; background: #fcf8f5; font-size: 14px; }
 .auth-fields input::placeholder { color: #82736e; opacity: 1; }
+.password-field { position: relative; }
+.auth-fields .password-field input { padding-right: 76px; }
+.password-toggle { position: absolute; right: 4px; top: 3px; height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #804b49; font-size: 14px; font-weight: 600; cursor: pointer; }
+.password-toggle:hover { background: #f8e1d9; }
+.password-toggle:focus-visible { outline: 2px solid #985f5c; outline-offset: -2px; }
+.password-toggle svg { display: block; width: 20px; height: 20px; }
 .auth-fields select { color: #82736e; }
 .auth-form .button { width: 100%; height: 52px; margin: 0; border-radius: 10px; font-size: 15px; font-weight: 600; }
 .auth-form a { text-decoration: none; }
