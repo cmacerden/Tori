@@ -1,7 +1,12 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { createClass, joinClass, rotateCode, type ClassActionState } from "@/server/classes/actions";
+function CopyCode({ code }: { code: string }) {
+  const [feedback, setFeedback] = useState("");
+  async function copy() { try { await navigator.clipboard.writeText(code); setFeedback("Code copied."); } catch { setFeedback("Could not copy. Select the code to copy it."); } }
+  return <><div className="invite-code-row"><code className="invite-code">{code}</code><button type="button" className="invite-copy" onClick={copy} aria-label="Copy enrollment code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg></button></div><span role="status">{feedback}</span></>;
+}
 export function ClassForm({ mode, classId }: { mode: "create" | "join" | "rotate"; classId?: string }) {
   const action = mode === "create" ? createClass : mode === "join" ? joinClass : rotateCode;
   const [state, formAction, pending] = useActionState<ClassActionState, FormData>(action, {});
@@ -11,5 +16,5 @@ export function ClassForm({ mode, classId }: { mode: "create" | "join" | "rotate
     {classId && <input type="hidden" name="classId" value={classId} />}
     <button className={"button" + (mode === "rotate" ? " secondary" : "")} disabled={pending}>{pending ? "Please wait…" : mode === "create" ? "Create class" : mode === "join" ? "Join a class" : "Generate a new code"}</button>
   </form>{state.error && <p role="alert" className="message error">{state.error}</p>}
-  {state.code && <div role="status" className="message"><p><strong>Share this code with your students.</strong> It’s shown here once. Generating a new code invalidates the old one.</p><code className="invite-code">{state.code}</code>{state.classId && mode === "create" && <p><Link href={"/teacher/classes/" + state.classId}>Open class →</Link></p>}</div>}</div>;
+  {state.code && <div className="message"><p><strong>Share this code with your students.</strong></p><CopyCode key={state.code} code={state.code} />{state.classId && mode === "create" && <p><Link href={"/teacher/classes/" + state.classId}>Open class →</Link></p>}</div>}</div>;
 }

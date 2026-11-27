@@ -1,4 +1,8 @@
 @import "tailwindcss";
+.invite-code-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.invite-copy { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border: 1px solid #e7d2cb; border-radius: 10px; color: #804b49; background: #fff; cursor: pointer; }
+.invite-copy:hover { background: #f8e1d9; }.invite-copy:focus-visible { outline: 2px solid #985f5c; outline-offset: 2px; }
+.invite-copy svg { width: 18px; height: 18px; }
 @theme { --color-ivory: #fcf8f5; --color-rose: #985f5c; --color-cocoa: #463532; }
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
