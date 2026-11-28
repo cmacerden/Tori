@@ -47,7 +47,9 @@ Updated: 2026-11-28 (Asia/Singapore).
   Migration `202611190010_monitoring_recovery.sql` plus `/api/monitoring/recovery`
   add a separate hashed after-end grant for the same verified student/attempt
   within 24 hours; recovery marks `received_after_end` and cannot move contact or
-  change submission, answers, deadlines or grades. Hosted rollout remains pending.
+  change submission, answers, deadlines or grades. The user confirmed hosted
+  migrations 008–010 and the complete monitoring rollback fixture passed;
+  integrated hosted Chrome delivery remains pending.
   No player, reports or production Start bypass exists.
 
 ## Evidence
@@ -84,7 +86,7 @@ Updated: 2026-11-28 (Asia/Singapore).
   migration was applied. User re-confirmed readiness pairing and cleanup at zero.
 - Renewal follow-up: 180 unit tests, both builds, four focused Chrome checks and
   the four disposable PostgreSQL fixtures passed. Synthetic Chrome uploaded
-  after the original expiry. Hosted ingestion/renewal migrations are still pending.
+  after the original expiry. Hosted migrations subsequently passed as noted above.
 - Recovery increment: 185 unit tests, workspace typecheck, lint, SQL statement
   parsing, both builds, five focused Chrome checks and disposable PGlite
   rollback fixtures passed. The after-end Chrome test uses a synthetic grant
@@ -97,12 +99,11 @@ Updated: 2026-11-28 (Asia/Singapore).
    questions and record only confirmed results. The remaining Task 2 check is
    real-Chrome notification **permission denied** (unit test exists, browser case
    does not); keep Task 2 unchecked until required evidence exists.
-2. Continue P03 Task 3 with hosted ingestion/renewal/recovery verification and
-   the real-Chrome recovery click. Preserve current upload/ack/heartbeat, scoped
-   overflow and after-end recovery behavior and synthetic Chrome recovery tests.
-   When approved, apply migrations `202611190008`–`202611190010` and run the
-   [hosted ingestion checks](development.md#active-monitoring-ingestion-checks).
-   Keep local observations distinct from unknown coverage.
+2. Continue P03 Task 3 with integrated hosted Chrome ingestion and recovery.
+   The user already applied migrations `202611190008`–`202611190010` and
+   confirmed the complete hosted ingestion rollback fixture passed. Do not
+   reapply them. Preserve upload/ack/heartbeat, scoped overflow and recovery;
+   keep local observations distinct from unknown coverage.
 3. Only after readiness, observation and delivery integrate, expose the guarded
    built-in exam player and atomic Start/resume (Task 4); then teacher reports
    (Task 5). No monitoring bypass or student Start/list action meanwhile.

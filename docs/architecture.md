@@ -2,7 +2,7 @@
 
 Updated: 2026-11-19 (Asia/Singapore).
 
-**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact, local focus, active delivery/retry, overflow reporting, credential renewal and authenticated after-end recovery exist. Ingestion, overflow, renewal, recovery and transport-gap SQL passed in disposable PostgreSQL, not hosted Supabase. Hosted delivery/recovery, complete browser start, the player, Forms and deployment remain pending. The separate welcome preview is preserved.
+**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact, local focus, active delivery/retry, overflow reporting, credential renewal and authenticated after-end recovery exist. The user confirmed the ingestion, overflow, renewal, recovery and transport-gap rollback fixture passed on hosted development. Integrated hosted Chrome delivery/recovery, complete browser start, the player, Forms and deployment remain pending. The separate welcome preview is preserved.
 
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 
