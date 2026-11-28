@@ -11,6 +11,7 @@ vi.mock("../../apps/web/src/server/monitoring/database", () => ({ monitoringData
 import { POST as issue } from "../../apps/web/src/app/api/monitoring/pairing/route";
 import { POST as redeem } from "../../apps/web/src/app/api/monitoring/connection/route";
 import { POST as contact } from "../../apps/web/src/app/api/monitoring/contact/route";
+import { POST as recovery } from "../../apps/web/src/app/api/monitoring/recovery/route";
 
 const extensionId = "abcdefghijklmnopabcdefghijklmnop";
 const studentId = "a0310000-0000-4000-8000-000000000002";
@@ -103,4 +104,45 @@ it("does not return SQL errors or credential details on failure", async () => {
   const result = await redeem(request(`chrome-extension://${extensionId}`, { challenge, studentId, activityId, ...version }));
   expect(result.status).toBe(403);
   expect(await result.text()).not.toContain(credential);
+});
+
+it.each([["42501", 403], ["PGRST000", 503]])("distinguishes denied contact from a database outage (%s)", async (code, expected) => {
+  mocks.rpc.mockResolvedValueOnce({ data: null, error: { code, message: `secret ${credential}` } });
+  const result = await contact(request(`chrome-extension://${extensionId}`, { connectionId, ...version }, `Bearer ${credential}`));
+  expect(result.status).toBe(expected);
+  expect(result.headers.get("Cache-Control")).toBe("no-store");
+  expect(await result.text()).not.toContain(credential);
+});
+
+it("registers only a recovery hash for the verified website student, without the elevated client", async () => {
+  const attemptId = "a0310000-0000-4000-8000-000000000051";
+  const proposal = { grantId: connectionId, secretHash: "ab".repeat(32), attemptIds: [attemptId] };
+  const grant = {
+    connectionId, studentId, activityId, attemptId, monitoringSessionId: "a0310000-0000-4000-8000-000000000052",
+    endedAt: expiresAt, expiresAt: "2026-11-25T01:16:00Z",
+  };
+  expect((await recovery(request(`chrome-extension://${extensionId}`, proposal))).status).toBe(403);
+  expect(mocks.rpc).not.toHaveBeenCalled();
+  mocks.rpc.mockResolvedValueOnce({ data: grant, error: null });
+  const result = await recovery(request("https://tori.example", proposal));
+  expect(result.status).toBe(200);
+  expect(result.headers.get("Cache-Control")).toBe("no-store");
+  expect(await result.json()).toEqual(grant);
+  expect(mocks.rpc).toHaveBeenCalledWith("register_monitoring_recovery", {
+    grant_id: connectionId, secret_hash: proposal.secretHash, candidate_attempts: [attemptId], target_extension: extensionId,
+  });
+  expect(mocks.monitoringDatabase).not.toHaveBeenCalled();
+});
+
+it("distinguishes recovery denial from a database outage", async () => {
+  const proposal = {
+    grantId: connectionId, secretHash: "ab".repeat(32),
+    attemptIds: ["a0310000-0000-4000-8000-000000000051"],
+  };
+  mocks.rpc.mockResolvedValueOnce({ data: null, error: { code: "42501" } });
+  expect((await recovery(request("https://tori.example", proposal))).status).toBe(403);
+  mocks.rpc.mockResolvedValueOnce({ data: null, error: { code: "PGRST000" } });
+  const outage = await recovery(request("https://tori.example", proposal));
+  expect(outage.status).toBe(503);
+  expect(await outage.text()).not.toContain("PGRST000");
 });

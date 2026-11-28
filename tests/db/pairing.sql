@@ -64,7 +64,10 @@ select pg_temp.assert_pairing(pg_temp.reject_pairing($q$select public.redeem_pai
 insert into pairing_state select 'credential',public.redeem_pairing_challenge(payload->>'challenge','a0310000-0000-4000-8000-000000000002','a0310000-0000-4000-8000-000000000021','abcdefghijklmnopabcdefghijklmnop',1,'0.1.0') from pairing_state where name='challenge';
 select pg_temp.assert_pairing(pg_temp.reject_pairing($q$select public.redeem_pairing_challenge(payload->>'challenge','a0310000-0000-4000-8000-000000000002','a0310000-0000-4000-8000-000000000021','abcdefghijklmnopabcdefghijklmnop',1,'0.1.0') from pairing_state where name='challenge'$q$),'challenge replay denied');
 select pg_temp.assert_pairing(pg_temp.reject_pairing($q$select public.contact_monitoring_connection((payload->>'connectionId')::uuid,repeat('a',64),'abcdefghijklmnopabcdefghijklmnop',1,'0.1.0') from pairing_state where name='credential'$q$),'guessed credential denied');
-select pg_temp.assert_pairing((select public.contact_monitoring_connection((payload->>'connectionId')::uuid,payload->>'credential','abcdefghijklmnopabcdefghijklmnop',1,'0.1.0')->>'state' = 'ready' from pairing_state where name='credential'),'valid provisional contact');
+select pg_temp.assert_pairing((select contact.result->>'state' = 'ready' and contact.result->>'expiresAt' = s.payload->>'expiresAt'
+  from pairing_state s cross join lateral (select public.contact_monitoring_connection(
+    (s.payload->>'connectionId')::uuid,s.payload->>'credential','abcdefghijklmnopabcdefghijklmnop',1,'0.1.0') as result) contact
+  where s.name='credential'),'valid provisional contact does not extend expiry');
 reset role;
 select pg_temp.assert_pairing((select c.token_hash = encode(extensions.digest(s.payload->>'credential','sha256'),'hex') and c.token_hash <> s.payload->>'credential'
   from private.monitoring_credentials c join pairing_state s on c.id = (s.payload->>'connectionId')::uuid where s.name='credential'),'only credential hash stored');

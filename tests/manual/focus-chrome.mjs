@@ -52,9 +52,9 @@ Expect one merged departure, one critical and a return.</li>
 <li><strong>Sleep:</strong> put the laptop to Sleep for 10–15 seconds, wake it, then stop to show the result.
 Expect coverage-interrupted without a fabricated sleep duration or critical event covering the sleeping interval.
 A known departure before sleep or after wake may have its own records.</li>
-<li><strong>Idle worker:</strong> leave this target tab focused and untouched for 45 seconds.
-The worker line should say stopped. Then switch tabs/apps and return: prior records remain and recovery is marked unknown.
-Refreshing the log alone does not send a heartbeat to the worker.</li>
+<li><strong>Worker:</strong> automatic contact/retry can keep it running. If Chrome suspends it,
+switch tabs/apps and return: prior records remain and recovery is marked unknown.
+The --smoke self-check supplies a synthetic 60-second retry interval to exercise natural suspension.</li>
 <li><strong>Warnings:</strong> note whether the return-to-exam alert appears.
 Optionally suppress Chrome alerts using your usual OS notification controls, repeat a 6-second departure,
 and restore your original settings. Events must still save. API “accepted” does not mean visible;
@@ -107,6 +107,7 @@ let freeze;
 let minimize;
 let windowCheck;
 let paused = false;
+let idleWindow = false;
 let closing = false;
 let finish;
 const finished = new Promise(resolve => { finish = resolve; });
@@ -131,7 +132,7 @@ const server = createServer(async (request, response) => {
     let text = "";
     for await (const chunk of request) {
       text += chunk.toString();
-      if (Buffer.byteLength(text) > 2_048) return reply(413, { error: "Too large." });
+      if (Buffer.byteLength(text) > (url.pathname === "/api/monitoring/events" ? 65_536 : 2_048)) return reply(413, { error: "Too large." });
     }
     const body = text ? JSON.parse(text) : null;
     if (request.method === "POST" && request.headers.origin === origin &&
@@ -149,6 +150,16 @@ const server = createServer(async (request, response) => {
       if (url.pathname === "/api/monitoring/connection") {
         assert.deepEqual(body, { challenge: challenge.challenge, studentId, activityId, ...version });
         return reply(200, credential);
+      }
+      if (idleWindow && ["/api/monitoring/contact", "/api/monitoring/events"].includes(url.pathname)) {
+        assert.equal(request.headers.authorization, `Bearer ${credential.credential}`);
+        response.setHeader("Retry-After", "60");
+        return reply(429, { error: "Synthetic idle calibration." });
+      }
+      if (url.pathname === "/api/monitoring/events") {
+        assert.equal(request.headers.authorization, `Bearer ${credential.credential}`);
+        // Keep the focus-only journal for counts; recovery.spec.ts exercises real acknowledgement removal.
+        return reply(503, { error: "Synthetic delivery outage." });
       }
       if (url.pathname === "/api/monitoring/contact") {
         if (paused) return reply(403, { error: "Synthetic check paused." });
@@ -366,12 +377,14 @@ try {
     assert(workerTargets.length && workerTargets.every(target => !target.attached),
       "The harness must not attach a debugger to the extension worker.");
     const initialStops = stops;
-    console.log("Self-check: waiting for Chrome's natural idle-worker termination (up to 65 seconds; no keepalive polling).");
+    idleWindow = true;
+    console.log("Self-check: synthetic 60-second retry window; waiting for natural idle stop (up to 65 seconds, worker unattached).");
     await new Promise((resolve, reject) => {
       const timeout = setTimeout(() => { lifecycle.removeListener("stopped", stopped); reject(new Error("Chrome worker did not naturally stop within 65 seconds.")); }, 65_000);
       const stopped = () => { clearTimeout(timeout); resolve(); };
       lifecycle.once("stopped", stopped);
     });
+    idleWindow = false;
     assert(stops > initialStops);
     // A native Chrome focus event, not a heartbeat or forced worker start, triggers recovery.
     const recovered = new Promise((resolve, reject) => {

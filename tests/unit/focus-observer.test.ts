@@ -97,9 +97,24 @@ it("bounds storage, counts dropped observations and keeps monotonic IDs/sequence
   state = warningResult(state, clock(100), "attempted");
   expect(state.observations).toHaveLength(queueLimit);
   expect(state.droppedEvents).toBe(1);
+  expect(state.overflow[0].report).toMatchObject({ ...context, evictedCount: 1 });
   expect(state.observations.at(-1)?.sequence).toBe(queueLimit + 1);
   expect(state.observations.at(-1)?.id).not.toBe(event.id);
   expect(new TextEncoder().encode(JSON.stringify(state)).byteLength).toBeLessThan(5 * 1024 * 1024);
+});
+
+it("counts evictions against the evicted record's original attempt and connection", () => {
+  let state = observe(start(), ["tab-switched"], clock(0));
+  const old = { ...state.observations[0], attemptId: crypto.randomUUID(), monitoringSessionId: crypto.randomUUID(), connectionId: crypto.randomUUID() };
+  state = { ...state, sequence: queueLimit, observations: Array.from({ length: queueLimit }, (_, index) => ({
+    ...old, id: crypto.randomUUID(), sequence: index + 1,
+  })) };
+  state = warningResult(state, clock(100), "attempted");
+  const first = state.overflow[0].report;
+  state = warningResult(state, clock(200), "accepted");
+  expect(state.overflow.map(item => item.report)).toEqual([{ ...first, evictedCount: 2 }]);
+  expect(first).toMatchObject({ attemptId: old.attemptId, monitoringSessionId: old.monitoringSessionId, connectionId: old.connectionId });
+  expect(first.attemptId).not.toBe(context.attemptId);
 });
 
 it("rejects unbound observations, unrelated payloads, and unknown warning claims", () => {

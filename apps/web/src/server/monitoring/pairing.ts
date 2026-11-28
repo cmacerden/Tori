@@ -12,7 +12,7 @@ export function checkPairingOrigin(request: Request, websiteOrigin: string, exte
   if (request.headers.get("origin") !== expected) throw new Error("Pairing unavailable.");
 }
 
-export async function readPairingBody(request: Request): Promise<unknown> {
+export async function readPairingBody(request: Request, maxBytes = 2048): Promise<unknown> {
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json" || !request.body) {
     throw new Error("JSON required.");
   }
@@ -24,7 +24,7 @@ export async function readPairingBody(request: Request): Promise<unknown> {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 2048) {
+      if (size > maxBytes) {
         await reader.cancel();
         throw new Error("Pairing request too large.");
       }
@@ -56,14 +56,27 @@ export async function redeemChallenge(db: RpcClient, input: unknown, extensionId
   return pairingCredentialSchema.parse(data);
 }
 
+export function monitoringBearer(authorization: string | null) {
+  if (!authorization?.startsWith("Bearer ")) throw new Error("Pairing unavailable.");
+  return monitoringSecretSchema.parse(authorization.slice(7));
+}
+
+export class MonitoringContactDenied extends Error {}
+
 export async function contactConnection(db: RpcClient, input: unknown, authorization: string | null, extensionId: string) {
   const parsed = monitoringContactSchema.parse(input);
-  if (!authorization?.startsWith("Bearer ")) throw new Error("Pairing unavailable.");
-  const credential = monitoringSecretSchema.parse(authorization.slice(7));
+  let credential;
+  try { credential = monitoringBearer(authorization); }
+  catch { throw new MonitoringContactDenied("Pairing unavailable."); }
   const { data, error } = await db.rpc("contact_monitoring_connection", {
     connection: parsed.connectionId, credential, target_extension: extensionIdSchema.parse(extensionId),
     protocol_version: parsed.protocolVersion, extension_version: parsed.extensionVersion,
   });
-  if (error) throw new Error("Pairing unavailable.");
+  if (error) {
+    if (typeof error === "object" && "code" in error && error.code === "42501") {
+      throw new MonitoringContactDenied("Pairing unavailable.");
+    }
+    throw new Error("Monitoring contact unavailable.");
+  }
   return monitoringContactResultSchema.parse(data);
 }

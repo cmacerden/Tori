@@ -238,3 +238,14 @@ it("does not infer tab closure from a missing target (it may have moved windows)
   await observer.refresh({ kind: "tab-closed", tabId: 8 });
   expect(state().departure?.signals).toEqual(["tab-switched", "tab-closed"]);
 });
+
+it("focus samples do not hide the delivery failure badge", async () => {
+  await start();
+  session.delivery = { connectionId: context.connectionId, failures: 1, blocked: false, nextAt: Date.now() + 1_000 };
+  activeId = 9;
+  await observer.refresh();
+  expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: "!" });
+  session.delivery = { connectionId: context.connectionId, failures: 0, blocked: false, nextAt: Date.now() + 10_000 };
+  await observer.refresh();
+  expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: "" });
+});

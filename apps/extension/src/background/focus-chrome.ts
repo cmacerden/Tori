@@ -3,6 +3,7 @@ import {
   escalateMs, settleMs, type Clock, type ObserverState,
 } from "./focus-observer";
 import { serializeExtensionWork, storedBinding, type Binding } from "./pairing";
+import { deliverySchema } from "./event-queue";
 import type { ObservationSignal } from "@tori/contracts";
 
 const clock = (): Clock => ({ wall: Date.now(), mono: performance.now() });
@@ -69,8 +70,9 @@ export function startFocusObserver(trusted: Promise<void>) {
       }
       if (previous) {
         const observations = previous.observations.filter(event => now.wall - Date.parse(event.observedAt) <= observationExpiryMs);
-        if (observations.length !== previous.observations.length) {
-          previous = { ...previous, observations };
+        const overflow = previous.overflow.filter(item => now.wall - item.updatedAt <= observationExpiryMs);
+        if (observations.length !== previous.observations.length || overflow.length !== previous.overflow.length) {
+          previous = { ...previous, observations, overflow };
           await chrome.storage.local.set({ observer: previous });
         }
       }
@@ -91,7 +93,8 @@ export function startFocusObserver(trusted: Promise<void>) {
       let state = sameAttempt ? previous! : {
         ...initialState(context, binding.tabId, binding.windowId, now),
         ...(previous?.context.studentId === context.studentId ? {
-          observations: previous.observations, sequence: previous.sequence, droppedEvents: previous.droppedEvents,
+          observations: previous.observations, overflow: previous.overflow,
+          sequence: previous.sequence, droppedEvents: previous.droppedEvents,
         } : {}),
       };
       const resuming = sameAttempt && (loadedConnection !== context.connectionId ||
@@ -111,7 +114,10 @@ export function startFocusObserver(trusted: Promise<void>) {
         state = await warn(state);
         await chrome.storage.local.set({ observer: state });
       }
-      await chrome.action.setBadgeText({ text: "" });
+      const delivery = deliverySchema.safeParse((await chrome.storage.session.get("delivery")).delivery);
+      const interrupted = delivery.success && delivery.data.connectionId === context.connectionId &&
+        (delivery.data.failures > 0 || delivery.data.blocked);
+      await chrome.action.setBadgeText({ text: interrupted ? "!" : "" });
       const delay = state.blur ? Math.max(1, settleMs - (now.mono - state.blur.mono)) :
         state.departure ? Math.min(1_000, state.departure.critical ? 1_000 : Math.max(1, escalateMs - (now.mono - state.departure.at.mono))) :
         Date.parse(binding.credential.expiresAt) - Date.now();

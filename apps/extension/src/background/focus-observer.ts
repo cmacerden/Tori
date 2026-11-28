@@ -1,12 +1,13 @@
 import { z } from "zod";
 import {
-  monitoringObservationSchema, observationContextSchema, observationSignalSchema,
+  monitoringObservationSchema, monitoringOverflowSchema, observationContextSchema, observationSignalSchema,
   type MonitoringObservation, type ObservationContext, type ObservationSignal,
 } from "@tori/contracts";
 
 export const escalateMs = 5_000;
 export const settleMs = 250;
 export const queueLimit = 5_000;
+const overflowLimit = 512;
 export const observationExpiryMs = 24 * 60 * 60 * 1_000;
 const clockSchema = z.object({ wall: z.number().int().nonnegative(), mono: z.number().nonnegative() }).strict();
 export type Clock = z.infer<typeof clockSchema>;
@@ -17,12 +18,15 @@ export const observerStateSchema = z.object({
   context: observationContextSchema, tabId: z.number().int().nonnegative(), windowId: z.number().int().nonnegative(),
   departure: departureSchema.nullable(), blur: clockSchema.nullable(), last: clockSchema,
   observations: z.array(monitoringObservationSchema).max(queueLimit),
+  overflow: z.array(z.object({
+    report: monitoringOverflowSchema, updatedAt: clockSchema.shape.wall,
+  }).strict()).max(overflowLimit).default([]),
   sequence: z.number().int().nonnegative(), droppedEvents: z.number().int().nonnegative(),
 }).strict();
 export type ObserverState = z.infer<typeof observerStateSchema>;
 
 export function initialState(context: ObservationContext, tabId: number, windowId: number, now: Clock): ObserverState {
-  return { context, tabId, windowId, departure: null, blur: null, last: now, observations: [], sequence: 0, droppedEvents: 0 };
+  return { context, tabId, windowId, departure: null, blur: null, last: now, observations: [], overflow: [], sequence: 0, droppedEvents: 0 };
 }
 
 function record(
@@ -36,10 +40,25 @@ function record(
     observedAt: new Date(now.wall).toISOString(), durationMs: null, signals: departure?.signals ?? [],
     recovered: false, clockAnomaly: false, warning: null, ...options,
   });
+  const overflow = [...state.overflow];
+  if (state.observations.length === queueLimit) {
+    // Scope the notice to the evicted record, not to the currently active attempt.
+    const { studentId, activityId, attemptId, monitoringSessionId, connectionId } = state.observations[0];
+    const index = overflow.findIndex(({ report }) => report.connectionId === connectionId &&
+      report.monitoringSessionId === monitoringSessionId && report.attemptId === attemptId &&
+      report.studentId === studentId && report.activityId === activityId);
+    const prior = overflow[index]?.report;
+    // shortcut: fail the sampling cycle rather than silently evict a pending loss notice; revisit before supporting more than 512 pending scopes.
+    if (index < 0 && overflow.length === overflowLimit) throw new Error("Overflow report storage reached its limit.");
+    overflow[index < 0 ? overflow.length : index] = { updatedAt: now.wall, report: monitoringOverflowSchema.parse({
+      studentId, activityId, attemptId, monitoringSessionId, connectionId,
+      id: prior?.id ?? crypto.randomUUID(), evictedCount: (prior?.evictedCount ?? 0) + 1,
+    }) };
+  }
   return {
     ...state, sequence: observation.sequence,
     droppedEvents: state.droppedEvents + Number(state.observations.length === queueLimit),
-    observations: [...state.observations, observation].slice(-queueLimit),
+    observations: [...state.observations, observation].slice(-queueLimit), overflow,
   };
 }
 

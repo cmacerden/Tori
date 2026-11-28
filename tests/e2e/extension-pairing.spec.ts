@@ -74,6 +74,10 @@ test("installed Chrome: real bridge, scoped storage, popup, reload, account/logo
         monitoringSessionId: contactState === "active" ? "a0310000-0000-4000-8000-000000000052" : null,
       } });
     });
+    // Keep this observation-only test's journal intact; never forward uploads to localhost/Supabase.
+    await context.route(origin + "/api/monitoring/events", route => route.fulfill({
+      status: 503, json: { error: "Synthetic delivery outage" },
+    }));
     const page = await context.newPage();
     await page.goto(origin + "/student/extension");
     const storageCdp = await context.newCDPSession(page);
@@ -128,7 +132,7 @@ test("installed Chrome: real bridge, scoped storage, popup, reload, account/logo
     })));
     for (const icon of iconSizes) expect(icon).toEqual({ size: icon.size, width: icon.size, height: icon.size });
     await expect(popup.getByRole("status")).toContainText("Paired for readiness");
-    await expect(popup.getByRole("status")).toContainText("not implemented");
+    await expect(popup.getByRole("status")).toContainText("no student exam player");
     // Chrome initially measures action popups in a narrow viewport before autosizing.
     await popup.setViewportSize({ width: 150, height: 600 });
     expect(await popup.evaluate(() => document.documentElement.getBoundingClientRect().width)).toBe(360);
@@ -143,7 +147,7 @@ test("installed Chrome: real bridge, scoped storage, popup, reload, account/logo
     contactState = "active";
     await popup.getByRole("button", { name: "Check contact" }).click();
     await expect(popup.getByRole("status")).toContainText("Attempt contact confirmed");
-    await expect(popup.getByRole("status")).toContainText("not implemented");
+    await expect(popup.getByRole("status")).toContainText("no student exam player");
     const observations = async () => ((await readStorage("local")) as {
       observer?: { observations: { kind: string; departureId: string | null; durationMs: number | null; recovered: boolean; warning: string | null }[] };
     }).observer?.observations ?? [];

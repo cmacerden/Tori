@@ -163,3 +163,31 @@ it("serializes in-flight pairing and logout so a late response cannot restore a 
   await Promise.all([pairing, clear]);
   expect(storage.binding).toBeUndefined();
 });
+
+it("recovery proposes only a hash and requires the same student, attempt, and setup tab", async () => {
+  const { initialState, interrupt } = await import("../../apps/extension/src/background/focus-observer");
+  const attemptId = "a0310000-0000-4000-8000-000000000051";
+  const monitoringSessionId = "a0310000-0000-4000-8000-000000000052";
+  const clock = { wall: Date.now(), mono: 0 };
+  local.observer = interrupt(initialState({ studentId, activityId, connectionId, attemptId, monitoringSessionId }, 8, 3, clock), clock, false);
+  const result = await handle(request({ type: "prepare-recovery", studentId }), sender);
+  const proposal = result.recoveryProposal!;
+  const secret = (storage.recoveryOffer as { credential: string }).credential;
+  const digest = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret))).toString("hex");
+  expect(proposal).toEqual({ grantId: expect.any(String), secretHash: digest, attemptIds: [attemptId] });
+  expect(JSON.stringify(result)).not.toContain(secret);
+  const grant = {
+    studentId, activityId, attemptId, monitoringSessionId, connectionId: proposal.grantId,
+    endedAt: new Date(clock.wall).toISOString(), expiresAt: new Date(clock.wall + 60_000).toISOString(),
+  };
+  await expect(handle(request({ type: "recover", grant: { ...grant, studentId: classId } }), sender)).rejects.toThrow();
+  await expect(handle(request({ type: "recover", grant }), { ...sender, tab: { id: 9, windowId: 3 } } as chrome.runtime.MessageSender)).rejects.toThrow();
+  expect(storage.recovery).toBeUndefined();
+  await handle(request({ type: "recover", grant }), sender);
+  expect(storage.recovery).toEqual({ ...grant, credential: secret });
+  expect(storage.binding).toBeUndefined();
+  await expect(handle(request({ type: "recover", grant }), sender)).rejects.toThrow();
+  await handle(request({ type: "clear" }), sender);
+  expect(storage.recovery).toBeUndefined();
+  expect(local.observer).toBeUndefined();
+});

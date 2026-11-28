@@ -47,7 +47,7 @@ are frozen**, then report the totals. Run just one case at a time.
    confirmed window states. This helps diagnose which window/timing was tested;
    it does not manufacture extension observations or change monitoring thresholds.
 3. **Laptop sleep/wake.** Put the laptop to Sleep for 10–15 seconds and wake it. Expect `coverage-interrupted` with `durationMs: null`, not a critical event or return duration invented for the sleeping interval. A separately observed departure before sleep or after wake can still have records.
-4. **Natural idle worker.** Leave the target tab focused and untouched for 45 seconds. The worker line should show stopped. Switch to the other synthetic tab and back. Expect retained records and a recovered uncertainty marker, not an invented continuous duration. The harness watches browser target lifecycle without attaching to or forcibly stopping the extension worker.
+4. **Worker suspension.** Automatic contact/retry can keep the worker running; a running worker is not a failure. If Chrome suspends it, switch to the other synthetic tab and back. Expect retained records and a recovered uncertainty marker, not an invented continuous duration. The `--smoke` case creates a synthetic 60-second server retry window to exercise natural suspension without a heartbeat waking it first.
 5. **Warnings.** Note whether the return-to-exam notification actually appears. If comfortable, temporarily suppress Chrome alerts with your usual OS settings, repeat a six-second departure and restore the original settings. Events must continue to persist. `warning: accepted` means Chrome accepted the API request, **not** that the alert was seen. OS suppression does not prove Chrome returned `denied`; report these separately. Skip notification-setting changes if they would disrupt your work.
 
 Report each as **Works / Fails / Not checked**, with a short comment for anything unexpected. Do not infer pass from an automated log or from seeing the readiness popup.
@@ -58,7 +58,7 @@ Report each as **Works / Fails / Not checked**, with a short comment for anythin
 node tests/manual/focus-chrome.mjs --smoke
 ```
 
-This headless assert-based check exercises isolated routing, page controls, synthetic active binding, natural worker idle termination (event wait, up to 65 seconds), tab-event wake, recovery uncertainty, one critical/return, readable counts and frozen journal stability after leaving the target. It does not sleep/minimize the laptop, focus another application or confirm visible/suppressed OS notifications. It leaves no Chrome profile behind.
+This headless assert-based check exercises isolated routing, page controls, synthetic active binding, natural worker idle termination during a synthetic 60-second rate-limit retry (event wait, up to 65 seconds), tab-event wake, recovery uncertainty, one critical/return, readable counts and frozen journal stability after leaving the target. Focus-only runs return synthetic upload failures so observation counts stay visible; delivery/acknowledgement is checked separately in `tests/e2e/recovery.spec.ts`. It does not sleep/minimize the laptop, focus another application or confirm visible/suppressed OS notifications. It leaves no Chrome profile behind.
 
 For a short **headed native-window** minimize regression, run
 `node tests/manual/focus-chrome.mjs --minimize-check`. It opens its own profile,

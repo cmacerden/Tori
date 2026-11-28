@@ -2,7 +2,7 @@
 
 Updated: 2026-11-19 (Asia/Singapore).
 
-**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact backend, extension and setup UI exist; hosted readiness pairing and bounded SQL/HTTP checks were user-confirmed. A local active-attempt focus reducer/journal now has unit and synthetic-server Chrome evidence, including worker/browser restarts; physical focus/sleep checks remain pending. Complete browser start, delivery/recovery, the exam player, Forms and deployment remain pending. The separate welcome preview is preserved.
+**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact, local focus, active delivery/retry, overflow reporting, credential renewal and authenticated after-end recovery exist. Ingestion, overflow, renewal, recovery and transport-gap SQL passed in disposable PostgreSQL, not hosted Supabase. Hosted delivery/recovery, complete browser start, the player, Forms and deployment remain pending. The separate welcome preview is preserved.
 
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 
@@ -148,7 +148,7 @@ Verification can finish after monitoring ends without reopening it. Teacher clos
 
 ## 6. Monitoring rules and recovery
 
-Local focus collection is partially implemented; its active-only binding, durable journal and conservative uncertainty behavior are defined in the [protocol](monitoring-protocol.md#local-focus-observations-task-2-partial) and [ADR 0006](adr/0006-local-focus-observation.md). Delivery, server gap classification, authenticated late recovery and the complete monitored player below remain proposed.
+Local focus collection is partially implemented; its active-only binding, durable journal and conservative uncertainty behavior are defined in the [protocol](monitoring-protocol.md#local-focus-observations-task-2-partial) and [ADR 0006](adr/0006-local-focus-observation.md). The [active ingestion backend](monitoring-protocol.md#active-ingestion-and-transport-gaps-task-3-partial) stores observations, closed transport gaps and overflow notices separately; [extension delivery](monitoring-protocol.md#extension-delivery-and-retry-task-3-partial) handles batches, acknowledgements, retry and the separate after-end recovery grant. The diagram describes intended full behavior; hosted integration, the open-gap status UI and the player are not implemented.
 
 Leaving means activating another tab/window, minimizing the exam window, or focusing another application.
 
@@ -214,7 +214,7 @@ Tori/
   README.md
 ```
 
-Web/contracts/Supabase paths contain foundation, quiz-authoring/publication, attempts/finalization and review/release source. The [implemented data model](data-model.md), [publication ADR](adr/0003-quiz-publication.md) and [grade-review ADR](adr/0004-grade-review.md) define snapshots, revision conflicts and release boundaries. Objective preparation is an explicit teacher action until the future player/finalization integration invokes grading. Extension pairing, content bridge, popup and local focus/journal paths now exist; delivery/recovery paths remain proposed. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
+Web/contracts/Supabase paths contain foundation, quiz-authoring/publication, attempts/finalization and review/release source. The [implemented data model](data-model.md), [publication ADR](adr/0003-quiz-publication.md) and [grade-review ADR](adr/0004-grade-review.md) define snapshots, revision conflicts and release boundaries. Objective preparation is an explicit teacher action until the future player/finalization integration invokes grading. Extension pairing, bridge, popup, local journal, active upload/ack/retry, ingestion, credential renewal and after-end recovery exist. Tool versions are pinned in the manifests and lockfile. Keep privileged server code out of client/extension imports.
 
 ## 8. Resolve before implementation/pilot
 

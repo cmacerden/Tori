@@ -15,6 +15,7 @@ test("signed-out Chrome cannot pair, redeem or send contact from a website page"
       { path: "pairing", body: { classId: "a0310000-0000-4000-8000-000000000011", activityId: "a0310000-0000-4000-8000-000000000021" } },
       { path: "connection", body: { challenge: "a".repeat(64), studentId: "a0310000-0000-4000-8000-000000000002", activityId: "a0310000-0000-4000-8000-000000000021", protocolVersion: 1, extensionVersion: "0.1.0" } },
       { path: "contact", body: { connectionId: "a0310000-0000-4000-8000-000000000041", protocolVersion: 1, extensionVersion: "0.1.0" } },
+      { path: "events", body: { connectionId: "a0310000-0000-4000-8000-000000000041", protocolVersion: 1, extensionVersion: "0.1.0", events: [] } },
     ];
     return Promise.all(requests.map(async ({ path, body }) => {
       const response = await fetch(`/api/monitoring/${path}`, {

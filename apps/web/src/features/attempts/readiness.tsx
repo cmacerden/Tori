@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { pairingChallengeSchema } from "@tori/contracts";
+import { monitoringRecoveryGrantSchema, pairingChallengeSchema } from "@tori/contracts";
 import { requestExtension } from "./extension-bridge";
 
 export function ReadinessCheck({ studentId, target }: {
@@ -10,7 +10,7 @@ export function ReadinessCheck({ studentId, target }: {
   const [feedback, setFeedback] = useState("Check whether this Chrome profile can reach the extension.");
   const [failed, setFailed] = useState(false);
 
-  async function check(action: "status" | "pair" | "clear") {
+  async function check(action: "status" | "pair" | "clear" | "recover") {
     if (action === "pair" && !target) {
       setFailed(true);
       setFeedback("Choose an activity context below first. Pairing requires both a class ID and an activity ID.");
@@ -18,8 +18,31 @@ export function ReadinessCheck({ studentId, target }: {
     }
     setBusy(true);
     setFailed(false);
-    setFeedback(action === "pair" ? "Requesting authenticated pairing…" : "Checking the extension…");
+    setFeedback(action === "recover" ? "Checking for queued events…" :
+      action === "pair" ? "Requesting authenticated pairing…" : "Checking the extension…");
     try {
+      if (action === "recover") {
+        const { recoveryProposal } = await requestExtension({ type: "prepare-recovery", studentId });
+        if (!recoveryProposal) {
+          setFeedback("No queued events for this account in this Chrome profile.");
+          return;
+        }
+        const response = await fetch("/api/monitoring/recovery", {
+          method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(recoveryProposal),
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          throw new Error(typeof body?.error === "string" && body.error.length <= 240 ?
+            body.error : "Recovery unavailable. Check that the attempt ended within 24 hours, then try again.");
+        }
+        const grant = monitoringRecoveryGrantSchema.parse(await response.json());
+        if (grant.studentId !== studentId) throw new Error("Account changed. Reload Tori before retrying.");
+        await requestExtension({ type: "recover", grant });
+        setFeedback("Recovery queued in Chrome. This does not change your submission.");
+        return;
+      }
       let status;
       if (action === "pair" && target) {
         const response = await fetch("/api/monitoring/pairing", {
@@ -51,10 +74,11 @@ export function ReadinessCheck({ studentId, target }: {
 
   return <section className="card" aria-labelledby="readiness-heading">
     <h2 id="readiness-heading">Check this Chrome profile</h2>
-    <p>Pairing only: this does not start, submit or end an exam. Behavior monitoring is not implemented yet.</p>
+    <p>Development check: these controls do not start, submit or end an exam.</p>
     <div className="quiz-actions">
       <button className="button" disabled={busy} onClick={() => { void check("status"); }}>Check extension</button>
       <button className="button" disabled={busy} onClick={() => { void check("pair"); }}>Pair for readiness</button>
+      <button className="button secondary" disabled={busy} onClick={() => { void check("recover"); }}>Recover queued events</button>
       <button className="button secondary" disabled={busy} onClick={() => { void check("clear"); }}>Forget pairing</button>
     </div>
     <p role="status" aria-live="polite" className={`message${failed ? " error" : ""}`}>{feedback}</p>

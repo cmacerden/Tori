@@ -1,12 +1,12 @@
 # Implementation progress
 
-Updated: 2026-11-27. Active checkout: original Tori folder, branch monitoring.
+Updated: 2026-11-28. Active checkout: original Tori folder, branch monitoring.
 
 | Stage | Status |
 | --- | --- |
 | 1. Foundation | Tasks 1, 3 and 4 checked. Task 2 remains open: password recovery fails after email delivery. |
 | 2. Built-in exams | Tasks 1–5 checked. Authoring, guarded attempt services, finalization and teacher/student grading verified. No real student exam start/player until Stage 3. |
-| 3. Chrome monitoring | Tasks 1–2 partial. Hosted readiness pairing, SQL-role start/resume and bounded concurrent-start safety user-confirmed. Active-only local focus journal exists; clearer manual harness checked. Minimize/sleep/notification evidence, delivery/recovery and player remain pending. |
+| 3. Chrome monitoring | Tasks 1–3 partial. Hosted readiness/start checks confirmed. Ingestion/transport gaps/overflow/renewal/recovery passed in disposable PostgreSQL; Chrome delivery passed against a synthetic server. Hosted delivery, renewal and recovery, and the player remain pending; actual Chrome permission denial unverified. |
 | 4–5 | Not started. |
 
 Implemented source: public/account pages, verified actor guards, immutable role setup, class creation/editing, random rotatable invite codes, immediate enrollment, ownership/RLS migrations and role dashboards.
@@ -204,3 +204,45 @@ evidence of visibility or actual Chrome permission denial. The user confirmed
 restoring the original Windows notification setting. Task 2 remains
 unchecked; Chrome's actual permission-denied outcome remains unverified in real
 Chrome.
+
+## Stage 3 Task 3 — active ingestion backend (2026-11-27, partial)
+
+Added `/api/monitoring/events`, strict shared batch/ack schemas, and `202611190008_monitoring_events.sql`. The transaction reuses active contact authorization; accepts out-of-order and exact retried events, rejects cross-binding and changed ID/sequence reuse, and supports prior-connection events for the same still-active attempt under a fresh bearer. Private gaps close on contact or session end only when strictly over 30 seconds; they are not departure, submission, or grading signals. No new privilege client, extension permission, player, or Start/list action.
+
+Agent checks: all 153 unit tests, workspace typechecks, lint, SQL statement parsing, extension build, and an isolated production webpack build without env files passed. The new ingestion fixture and existing pairing, attempt-start, and answer-finalization fixtures passed in disposable PGlite PostgreSQL with synthetic Auth prerequisites (no pg_cron); zero fixture users remained. This does not verify hosted Supabase/PostgREST, production load or Chrome delivery. No hosted changes or new Chrome tests were run; localhost was left running.
+
+Task 3 remains unchecked. Next: wire the persistent journal to bounded batch upload, exact-ack removal, heartbeat/retry and durable overflow reporting; follow with authenticated after-end recovery and Chrome offline/restart checks. See the [ingestion protocol](monitoring-protocol.md#active-ingestion-and-transport-gaps-task-3-partial).
+
+User-confirmed pairing follow-up: readiness pairing worked after switching to the synthetic student account, and hosted cleanup returned `remaining_synthetic_users = 0`. This verifies pairing and cleanup only, not Task 3 event delivery.
+
+### Extension upload, acknowledgement and retry (2026-11-27)
+
+Added `event-queue.ts`: active-only, bounded upload every ten seconds, empty-queue contact, original-ID retry and exact-ack removal from the latest private journal. Fetch runs outside the shared storage/observation queue; late replies cannot restore logout or revoke a new pairing. Retry/rate-limit state survives worker restart in trusted session storage. Invalid/conflicting batches pause upload without deleting records; denial removes the capability and stops observation, retaining the journal. Focus samples preserve the transport failure badge. No new dependency or permission.
+
+Agent verification: **171 unit tests**, all workspace typechecks, lint, extension build, isolated production webpack build without env files, **four focused Chrome tests**, Node harness syntax and the revised natural-idle smoke passed. The new installed-Chrome recovery case uses only synthetic responses: provisional readiness produces no automatic traffic; offline focus records persist across actual worker termination; a simulated committed-but-lost acknowledgement retries the same IDs without duplicate server records; acknowledgements drain the queue; empty-queue contact and logout cleanup work. Unit regressions also cover backwards-clock retry scheduling, storage failure and preserving transport error badges during focus samples. The focus harness now returns synthetic upload failures to retain readable counts, and uses a synthetic 60-second server retry window for natural worker suspension. These are not physical user, hosted delivery or load-test results.
+
+Task 3 stays unchecked. Remaining: scoped overflow/loss delivery, renewal, authenticated after-end recovery, hosted migration/checks and integrated Chrome end-to-end recovery. No hosted writes, secret reads, Start/list exposure, commit or push. Localhost remains running; separate login/password-field changes and `welcome-site/.openai/` were left untouched.
+
+Documentation checks: 86 relative links/anchors across the 11 changed Markdown files resolved; no diagrams changed. The login page still returned HTTP 200 after verification.
+
+### Scoped overflow reporting (2026-11-28)
+
+The worker records an overflow notice alongside the 5,000-record journal when it evicts an unacknowledged record. Scope comes from the evicted record, not the active attempt. The server stores the highest count per report ID separately from focus and transport gaps. An exact acknowledgement clears only the sent count, so subsequent evictions survive delayed replies. This records eviction before acknowledgement, not proof that the server never received the record. Updated the still-unapplied migration `202611190008`; no hosted writes, Start/list action, new permissions or dependencies.
+
+Agent checks: 175 unit tests, workspace typechecks, lint, SQL statement parsing, extension build and isolated production webpack build passed. The updated ingestion, pairing, reservation and finalization rollback fixtures passed in disposable PostgreSQL with zero synthetic auth users left. These are not hosted results. The unit test exercises the actual 5,000-record limit; the first headless recovery run with a full journal repeatedly transferred through CDP missed its 5-second focus assertion, so full-journal Chrome timing remains unverified.
+
+All four focused Chrome checks passed across the initial run and the focused recovery rerun. The passing recovery case seeds only reducer-generated overflow notices into an isolated Chrome journal: reports stayed pending offline and across worker restart, a lost acknowledgement retried the same report ID without increasing the server count, the exact acknowledgement removed it locally, and another attempt's notice wasn't sent. Hosted verification and renewal remain next gates.
+
+### Active credential renewal (2026-11-28)
+
+Within the final 60 seconds of a valid active credential, Chrome prioritizes contact and updates its stored expiry from the response. Migration `202611190009_monitoring_renewal.sql` wraps the existing locked authorization and extends the same bearer for 15 minutes without changing the attempt, deadline, session or token hash. Provisional, expired, revoked and ended credentials cannot renew; an early contact doesn't extend expiry. Temporary contact failures return `503` and retain the queue and binding for retry; stale same-binding replies cannot shorten a confirmed expiry.
+
+Agent verification: 180 unit tests, typecheck, lint, both builds, SQL statement parsing, four rollback fixtures in disposable PostgreSQL with zero synthetic users, and four focused Chrome checks passed. Synthetic Chrome uploaded after the original expiry and retained offline/restart/overflow recovery behavior. Localhost login still returned HTTP 200; no hosted migration, change to the personal Chrome profile or student Start/list action. Task 3 remains unchecked: authenticated after-end recovery and hosted integration remain.
+
+### Authenticated after-end recovery (2026-11-28)
+
+Added `POST /api/monitoring/recovery` for a verified student's website session, `202611190010_monitoring_recovery.sql` for one hashed grant per ended attempt, and a `recovery: true` branch on `/api/monitoring/events`. The extension proposes only a hash of a fresh secret for up to 20 journal candidate attempts; the server selects one ended, enrolled, same-student attempt paired with the configured extension within 24 hours of `least(ended_at, deadline_at)`. The grant lasts at most 15 minutes and never past that cutoff. Uploads recheck the hash, extension, ended attempt/session, membership and window under class-then-attempt/session locks; only observations at or before the effective end are stored, and observations/overflow notices are marked `received_after_end`. Recovery cannot update contact, renewal, deadlines, submission, final answers, completion or grades, or reopen the attempt. The extension keeps the grant and secret in trusted session storage, sends no heartbeat during recovery, and records a local cutoff after drain so post-end records are not proposed again. Denial/`400`/`409` clears the grant but preserves the journal; transient failures retry.
+
+Agent verification: **185 unit tests**, workspace typecheck, lint, SQL statement parsing, extension build and isolated production webpack build passed. The updated `monitoring-ingest` rollback fixture passed in disposable PGlite PostgreSQL, including teacher/enrolled-peer denial, enrollment removal after registration, in-progress denial, hash-only registration, browser-role denial, active-bearer substitution, cross-attempt and post-end rejection, deduplication, late overflow-only upload, unchanged contact/gaps/completion/final answers, grant expiry and the 24-hour boundary. Pairing, attempt-start and answer-finalization rollback fixtures also passed during this increment.
+
+Five focused Chrome checks passed across the isolated runs. The after-end test supplies a synthetic grant through the setup-page bridge and checks the separate bearer, exact acknowledgement, drain and no recovery heartbeat. It does not exercise the recovery button's authenticated registration against hosted Supabase. No hosted migration, personal-profile change, student Start/list action, commit or push. Task 3 remains unchecked pending hosted recovery and the remaining browser gates.

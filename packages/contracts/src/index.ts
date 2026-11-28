@@ -7,6 +7,8 @@ export {
   monitoringVersion, extensionIdSchema, monitoringSecretSchema, pairingRequestSchema,
   pairingChallengeSchema, pairingRedemptionSchema, pairingCredentialSchema,
   monitoringContactSchema, monitoringContactResultSchema, observationSignalSchema, monitoringObservationSchema, observationContextSchema,
+  monitoringBatchLimit, monitoringBatchBytes, monitoringEventBatchSchema, monitoringEventAckSchema, monitoringOverflowSchema,
+  monitoringRecoveryProposalSchema, monitoringRecoveryGrantSchema, recoveryCandidateLimit,
   extensionStatusSchema, extensionCommandSchema, extensionPageRequestSchema, extensionPageReplySchema,
 } from "./monitoring";
 export type { ExtensionCommand, ExtensionStatus, MonitoringObservation, ObservationSignal, ObservationContext } from "./monitoring";

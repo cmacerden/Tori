@@ -4,6 +4,7 @@ import {
   type ExtensionStatus,
 } from "@tori/contracts";
 import { toriOrigin } from "../config";
+import { activateRecovery, clearRecovery, prepareRecovery } from "./recovery";
 
 const bindingSchema = z.object({
   credential: pairingCredentialSchema, tabId: z.number().int().nonnegative(), windowId: z.number().int().nonnegative(),
@@ -16,6 +17,8 @@ let pending: Promise<unknown> = Promise.resolve();
 
 export async function forgetPairing() {
   await chrome.storage.session.remove("binding");
+  await chrome.storage.session.remove("delivery");
+  await clearRecovery();
   await chrome.storage.local.remove("observer");
 }
 
@@ -50,20 +53,32 @@ async function post(path: "connection" | "contact", body: unknown, credential?: 
   return response.json();
 }
 
-async function contact(binding: Binding) {
-  const raw = await post("contact", { connectionId: binding.credential.connectionId, ...monitoringVersion }, binding.credential.credential);
+export function validateContact(binding: Binding, raw: unknown) {
   const parsed = monitoringContactResultSchema.safeParse(raw);
   if (!parsed.success || parsed.data.connectionId !== binding.credential.connectionId ||
     parsed.data.readinessId !== binding.credential.readinessId || parsed.data.studentId !== binding.credential.studentId ||
-    parsed.data.activityId !== binding.credential.activityId) {
+    parsed.data.activityId !== binding.credential.activityId ||
+    (binding.active && (parsed.data.state !== "active" || parsed.data.attemptId !== binding.active.attemptId ||
+      parsed.data.monitoringSessionId !== binding.active.monitoringSessionId))) {
+    throw new Error("Pair again from Tori.");
+  }
+  return parsed.data;
+}
+
+async function contact(binding: Binding) {
+  const raw = await post("contact", { connectionId: binding.credential.connectionId, ...monitoringVersion }, binding.credential.credential);
+  let result;
+  try { result = validateContact(binding, raw); } catch {
     await chrome.storage.session.remove("binding");
     throw new Error("Pair again from Tori.");
   }
-  binding.credential.expiresAt = parsed.data.expiresAt;
-  binding.active = parsed.data.state === "active"
-    ? { attemptId: parsed.data.attemptId, monitoringSessionId: parsed.data.monitoringSessionId } : null;
+  if (!binding.active || Date.parse(result.expiresAt) > Date.parse(binding.credential.expiresAt)) {
+    binding.credential.expiresAt = result.expiresAt;
+  }
+  binding.active = result.state === "active"
+    ? { attemptId: result.attemptId, monitoringSessionId: result.monitoringSessionId } : null;
   await chrome.storage.session.set({ binding });
-  return status(binding, parsed.data.state, parsed.data.attemptId);
+  return status(binding, result.state, result.attemptId);
 }
 
 async function dispatch(message: unknown, sender: chrome.runtime.MessageSender): Promise<ExtensionStatus> {
@@ -91,11 +106,23 @@ async function dispatch(message: unknown, sender: chrome.runtime.MessageSender):
     return unpaired();
   }
   if (!studentPage) throw new Error("Unsupported page.");
+  if (command.type === "prepare-recovery" || command.type === "recover") {
+    if (url.pathname !== "/student/extension") throw new Error("Open extension setup.");
+    if (command.type === "prepare-recovery") {
+      const recoveryProposal = await prepareRecovery(command.studentId, sender.tab.id, sender.tab.windowId);
+      return { ...unpaired(), ...(recoveryProposal && { recoveryProposal }) };
+    }
+    await activateRecovery(command.grant, sender.tab.id, sender.tab.windowId);
+    return unpaired();
+  }
   if (command.type === "pair") {
     if (url.pathname !== "/student/extension") throw new Error("Open extension setup.");
     // Preserve only this student's unacknowledged observations for same-attempt recovery.
     const previous = journalOwnerSchema.safeParse((await chrome.storage.local.get("observer")).observer);
-    if (!previous.success || previous.data.context.studentId !== command.challenge.studentId) await chrome.storage.local.remove("observer");
+    if (!previous.success || previous.data.context.studentId !== command.challenge.studentId) {
+      await clearRecovery();
+      await chrome.storage.local.remove("observer");
+    }
     await chrome.storage.session.remove("binding");
     const { challenge, studentId, activityId, protocolVersion, extensionVersion } = command.challenge;
     const credential = pairingCredentialSchema.parse(await post("connection", { challenge, studentId, activityId, protocolVersion, extensionVersion }));
