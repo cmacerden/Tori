@@ -17,7 +17,7 @@ const transitionResult = z.object({
   completed: z.boolean().optional(),
 }).strict();
 
-type RpcClient = { rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }> };
+type RpcClient = { rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }> };
 
 // Students submit or stop an untimed attempt; timed stops are rejected by the
 // database transition. A teacher closure uses its own ownership/revision check.

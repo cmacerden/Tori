@@ -149,3 +149,17 @@ button:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 760px) { .auth-forgot a { min-height: 44px; } }
 .auth-intro .brand img { height: 31px; object-fit: contain; }
 @media (min-width: 1201px) { .auth-owl { height: 181px; } }
+
+.exam-player { display: grid; gap: 20px; border-radius: 18px; padding-top: 20px; }
+.exam-toolbar { display: flex; gap: 24px; justify-content: space-between; align-items: start; }
+.exam-toolbar h1 { font-size: clamp(1.8rem, 3vw, 2.8rem); }
+.exam-toolbar .eyebrow { margin-bottom: 8px; }
+.monitoring-status { display: flex; align-items: center; gap: 10px; }
+.monitoring-status svg { flex-shrink: 0; }
+.exam-player .message { margin: 0; }
+.exam-player legend, .exam-player h1, .exam-player pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+.exam-player fieldset:disabled { opacity: .85; }
+.exam-player details { margin-block: 16px; }
+.exam-player summary { cursor: pointer; padding-block: 10px; }
+.exam-player button { min-height: 44px; }
+@media (max-width: 760px) { .exam-toolbar { flex-direction: column; } .exam-player .card { padding: 20px; } }
