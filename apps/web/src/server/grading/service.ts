@@ -25,6 +25,10 @@ const reviewedAttempt = z.object({
     question: publicQuestionSchema, points: z.number().int().nonnegative(),
   })) })) }),
   answers: z.record(z.string(), z.unknown()),
+  recoveredDrafts: z.array(z.object({
+    receivedAt: z.string(), expectedRevision: z.number().int().nonnegative(),
+    answers: z.record(z.string(), z.unknown()),
+  })).default([]),
   grades: z.array(z.object({
     questionId: z.string(), status: z.enum(["final", "pending", "excluded"]),
     earned: z.number().int().nonnegative().nullable(), possible: z.number().int().nonnegative(),

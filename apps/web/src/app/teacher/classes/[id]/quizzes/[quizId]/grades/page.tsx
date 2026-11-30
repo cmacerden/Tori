@@ -5,6 +5,7 @@ import type { PublicQuestion } from "@tori/contracts";
 import { requireActor } from "@/server/auth/actor";
 import { readGradingReview } from "@/server/grading/service";
 import { GradeReview, type ReviewAttempt } from "@/features/grading/review";
+import "./grades.css";
 
 function answerText(question: PublicQuestion, value: unknown) {
   if (value === undefined || value === null || value === "") return "No answer";
@@ -49,6 +50,14 @@ export default async function QuizGrades({ params }: { params: Promise<{ id: str
         studentName: names.get(review.studentId) ?? "Former class member",
         attemptNumber: review.attemptNumber, state: review.state, released: review.released,
         prepared: items.length > 0 && items.every(item => grades.has(item.question.id)),
+        recoveredDrafts: review.recoveredDrafts.map(draft => ({
+          receivedAt: draft.receivedAt,
+          answers: items.map(item => ({
+            questionId: item.question.id,
+            prompt: item.question.prompt,
+            answer: answerText(item.question, draft.answers[item.question.id]),
+          })),
+        })),
         questions: items.map(item => {
           const grade = grades.get(item.question.id);
           return {

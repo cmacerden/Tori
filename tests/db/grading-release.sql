@@ -1,4 +1,4 @@
--- Run after all grading migrations through 202611240006_grade_review_safety.sql.
+-- Run after all grading migrations through 202611300001_teacher_recovered_drafts.sql.
 -- All synthetic fixtures are rolled back.
 begin;
 create function pg_temp.assert_final(ok boolean, description text) returns void language plpgsql as $$
@@ -46,6 +46,8 @@ insert into public.attempts(id,class_id,activity_id,student_id,version_id,attemp
 insert into private.final_answers(attempt_id,answers,finalized_at,source)
   select id,'{"q1":true,"q2":"Frozen essay"}',now(),state from public.attempts
   where id in ('a0500000-0000-4000-8000-000000000041','a0500000-0000-4000-8000-000000000042','a0500000-0000-4000-8000-000000000044');
+insert into private.recovered_drafts(attempt_id,received_at,expected_revision,answers) values
+  ('a0500000-0000-4000-8000-000000000041',now(),1,'{"q1":false,"q2":"Late essay"}');
 insert into public.question_grades(attempt_id,question_id,status,earned,possible) values
   ('a0500000-0000-4000-8000-000000000041','q1','final',700,1000),
   ('a0500000-0000-4000-8000-000000000041','q2','pending',null,900),
@@ -59,6 +61,7 @@ select set_config('request.jwt.claim.sub','a0500000-0000-4000-8000-000000000001'
 select pg_temp.assert_final(jsonb_array_length(public.review_grades('a0500000-0000-4000-8000-000000000021')->'attempts') = 3,'owner reviews activity attempts');
 select pg_temp.assert_final((public.review_attempt('a0500000-0000-4000-8000-000000000041')->'grades'->0->>'status') = 'final','owner reviews question grades');
 select pg_temp.assert_final(public.review_attempt('a0500000-0000-4000-8000-000000000041')->'answers'->>'q2' = 'Frozen essay','review uses frozen final answers');
+select pg_temp.assert_final(public.review_attempt('a0500000-0000-4000-8000-000000000041')->'recoveredDrafts'->0->'answers'->>'q2' = 'Late essay','owner reviews recovered draft separately');
 select pg_temp.assert_final(not (public.review_attempt('a0500000-0000-4000-8000-000000000041') ? 'answerKeys'),'review projection contains no answer keys');
 select pg_temp.assert_final(pg_temp.reject_final($q$select public.save_question_grades('a0500000-0000-4000-8000-000000000041','[{"questionId":"q1","status":"final","earned":100,"possible":100}]')$q$,'22023'),'partial grade set rejected');
 select pg_temp.assert_final(pg_temp.reject_final($q$select public.save_question_grades('a0500000-0000-4000-8000-000000000041','[{"questionId":"q1","status":"final","earned":100,"possible":100},{"questionId":"q2","status":"pending","earned":null,"possible":900}]')$q$,'22023'),'forged denominator rejected');
@@ -67,11 +70,13 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0500000-0000-4000-8000-000000000003',true);
 select pg_temp.assert_final(pg_temp.reject_final($q$select public.review_grades('a0500000-0000-4000-8000-000000000021')$q$,'42501'),'other teacher cannot review');
+select pg_temp.assert_final(pg_temp.reject_final($q$select public.review_attempt('a0500000-0000-4000-8000-000000000041')$q$,'42501'),'other teacher cannot read recovered drafts');
 select pg_temp.assert_final(pg_temp.reject_final($q$select public.read_grading_context('a0500000-0000-4000-8000-000000000041')$q$,'42501'),'other teacher cannot read grading context');
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a0500000-0000-4000-8000-000000000002',true);
 select pg_temp.assert_final(pg_temp.reject_final($q$select public.review_grades('a0500000-0000-4000-8000-000000000021')$q$,'42501'),'student cannot review');
+select pg_temp.assert_final(pg_temp.reject_final($q$select public.review_attempt('a0500000-0000-4000-8000-000000000041')$q$,'42501'),'student cannot read recovered drafts');
 reset role;
 
 -- Pending held points cannot be released until confirmed; confirmation invalidates release.

@@ -1,0 +1,9 @@
+.recovered-drafts { margin: 22px 0; padding: 20px; border: 1px solid #edcf9d; border-radius: 16px; background: #fff8e9; }
+.recovered-drafts h3 { margin-bottom: 6px; }
+.recovered-drafts > p { color: #6b5450; }
+.recovered-drafts details { margin-top: 14px; border-top: 1px solid #edcf9d; padding-top: 10px; }
+.recovered-drafts summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.recovered-drafts dl { display: grid; gap: 12px; margin-bottom: 0; }
+.recovered-drafts dl div { padding: 12px; border-radius: 10px; background: #fff; }
+.recovered-drafts dt { font-weight: 700; }
+.recovered-drafts dd { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }

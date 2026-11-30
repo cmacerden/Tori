@@ -72,9 +72,9 @@ export function ReadinessCheck({ studentId, target }: {
     } finally { setBusy(false); }
   }
 
-  return <section className="card" aria-labelledby="readiness-heading">
-    <h2 id="readiness-heading">Check this Chrome profile</h2>
-    <p>Development check: these controls do not start, submit or end an exam.</p>
+  return <section className="extension-readiness" aria-labelledby="readiness-heading">
+    <h2 id="readiness-heading">Check your connection</h2>
+    <p>Use the same Chrome profile you will use for your quiz. These controls never start, submit or end an exam.</p>
     <div className="quiz-actions">
       <button className="button" disabled={busy} onClick={() => { void check("status"); }}>Check extension</button>
       <button className="button" disabled={busy} onClick={() => { void check("pair"); }}>Pair for readiness</button>
@@ -82,14 +82,14 @@ export function ReadinessCheck({ studentId, target }: {
       <button className="button secondary" disabled={busy} onClick={() => { void check("clear"); }}>Forget pairing</button>
     </div>
     <p role="status" aria-live="polite" className={`message${failed ? " error" : ""}`}>{feedback}</p>
-    {!target && <form action="/student/extension" method="get">
-      <p>Development activity context: enter the IDs from your test fixture. This does not start an exam or bypass enrollment checks.</p>
+    {!target && <details className="extension-advanced"><summary>Advanced testing options</summary><form action="/student/extension" method="get">
+      <p>Enter test-fixture IDs to pair without an activity link. This does not start an exam or bypass enrollment checks.</p>
       <label htmlFor="pairing-class">Class ID</label>
       <input id="pairing-class" name="classId" required maxLength={36} aria-describedby="pairing-context-help" />
       <label htmlFor="pairing-activity">Activity ID</label>
       <input id="pairing-activity" name="activityId" required maxLength={36} aria-describedby="pairing-context-help" />
       <p id="pairing-context-help">Both IDs must be valid UUIDs. Load the context, then select Pair for readiness.</p>
       <button className="button secondary" type="submit">Use activity context</button>
-    </form>}
+    </form></details>}
   </section>;
 }

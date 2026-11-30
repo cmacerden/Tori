@@ -9,10 +9,15 @@ export type ReviewQuestion = {
 export type ReviewAttempt = {
   attemptId: string; studentId: string; studentName: string; attemptNumber: number; state: string;
   released: boolean; prepared: boolean; questions: ReviewQuestion[];
+  recoveredDrafts: { receivedAt: string; answers: { questionId: string; prompt: string; answer: string }[] }[];
 };
 const points = (value: number) => (value / 100).toFixed(2);
 const finalized = (attempt: ReviewAttempt) => attempt.prepared && !attempt.questions.some(question => question.status === "pending");
 const total = (attempt: ReviewAttempt) => attempt.questions.reduce((sum, question) => sum + (question.earned ?? 0), 0);
+const receivedTime = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? "Time unavailable" : `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+};
 
 export function GradeReview({ classId, quizId, attempts }: {
   classId: string; quizId: string; attempts: ReviewAttempt[];
@@ -37,6 +42,16 @@ export function GradeReview({ classId, quizId, attempts }: {
         <h2>{attempt.studentName} · attempt {attempt.attemptNumber}</h2>
         <p>Completion: {attempt.state === "timed_out" ? "Automatically submitted at deadline" : "Submitted"}.</p>
         <p>{attempt.released ? "Released to the student." : "Not released."}</p>
+        {attempt.recoveredDrafts.length > 0 && <div className="recovered-drafts">
+          <h3>Recovered after submission</h3>
+          <p>These answers arrived too late to replace the submitted copy. Use them only as context when reviewing points.</p>
+          {attempt.recoveredDrafts.map((draft, index) => <details key={`${draft.receivedAt}-${index}`}>
+            <summary>Recovered draft {index + 1} · {receivedTime(draft.receivedAt)}</summary>
+            <dl>{draft.answers.map(answer => <div key={answer.questionId}>
+              <dt>{answer.prompt}</dt><dd>{answer.answer}</dd>
+            </div>)}</dl>
+          </details>)}
+        </div>}
         {!attempt.prepared ? <p>Prepare grades before reviewing this attempt.</p> : <ol className="grade-questions">
           {attempt.questions.map(question => <li key={question.questionId}>
             <p><strong>{question.prompt}</strong></p>

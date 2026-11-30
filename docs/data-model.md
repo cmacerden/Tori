@@ -25,7 +25,7 @@ Status: Foundation, quiz-publication and attempt schemas are implemented and hos
 | private.monitoring_ingest_budget | One per-session batch counter for the current server minute | No direct API access | Active ingestion/recovery RPCs |
 | private.monitoring_recovery_grants | One hashed after-end grant per ended attempt, bound to extension/student and capped at 24 hours after effective end | No table/API access | Website registration RPC; service-role recovery upload |
 | public.answers | One revisioned answer row per attempt and question | Own verified student or owning teacher | Atomic save transaction only |
-| private.recovered_drafts | Late uploads kept apart from submitted answers | No API access | Late save path only |
+| private.recovered_drafts | Late uploads kept apart from submitted answers | No direct table access; owning teacher through `review_attempt` only | Late save path only |
 | private.final_answers | Frozen answer copy taken at the ending transition | No API access | Ending transition only |
 | public.monitoring_events | Critical Unclosed session record | Own verified student or owning teacher | Teacher closure only |
 | public.question_grades | Per-question grading status, frozen possible points, earned hundredths and review revision | Owning verified teacher only | Teacher-authorized preparation/review RPCs |

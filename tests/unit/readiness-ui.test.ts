@@ -13,6 +13,7 @@ it("keeps pairing discoverable without an activity link and offers context entry
   expect(html).toContain('name="classId"');
   expect(html).toContain('name="activityId"');
   expect(html).toContain("This does not start an exam");
+  expect(html).toContain("Advanced testing options");
 });
 
 it("shows pairing without context entry when a target is supplied", () => {

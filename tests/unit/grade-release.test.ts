@@ -86,11 +86,13 @@ describe("grade release", () => {
       .mockResolvedValueOnce({ data: {
         publicSnapshot: { sections: [{ items: [{ question: { id: "q1", type: "boolean", prompt: "True?" }, points: 500 }] }] },
         answers: { q1: true }, grades: [{ questionId: "q1", status: "final", earned: 500, possible: 500, released: false, revision: 2 }],
+        recoveredDrafts: [{ receivedAt: "2026-11-30T10:00:00Z", expectedRevision: 1, answers: { q1: false } }],
         answerKeys: ["must not leave the server"],
       }, error: null });
     const results = await readGradingReview({ rpc }, "a0500000-0000-4000-8000-000000000021");
     expect(results).toHaveLength(1);
     expect(results[0].grades[0].revision).toBe(2);
+    expect(results[0].recoveredDrafts[0].answers).toEqual({ q1: false });
     expect(results[0]).not.toHaveProperty("answerKeys");
     expect(rpc.mock.calls.map(call => call[0])).toEqual(["review_grades", "review_attempt"]);
   });
