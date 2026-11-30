@@ -583,3 +583,20 @@ build passed. No hosted write, commit, push or deployment.
 
 Deployment still needs the host's private environment variables, Supabase Auth
 redirect allow-list entry and a rebuild of the extension for the final domain.
+
+### Testing-deployment commit and push (2026-11-30)
+
+With explicit user approval, committed the uncommitted player/monitoring work and
+pushed commit `8842b2e` to `origin/monitoring`. Excluded the unrelated modified
+`apps/web/src/app/login/page.tsx`, the untracked `setup-preview/` work and
+`welcome-site/.openai/`. A staged-content scan found no service-role/JWT secret
+(only the documentation line naming `SUPABASE_SERVICE_ROLE_KEY`); `.env*` files
+remain ignored. The default (localhost) extension build and the plain Turbopack
+`next build` both passed; the webpack build had already passed.
+
+Vercel import is the remaining deployment step: Root Directory `apps/web`,
+framework Next.js, include files outside the root for the monorepo, and the
+environment variables plus Supabase Auth redirect allow-list documented in
+[development](development.md#testing-deployment-2026-11-30). `TORI_ORIGIN` and
+the extension's `TORI_EXTENSION_ORIGIN` must match the final Vercel origin.
+Deployment, its smoke test and the Tasks 1–4 gates remain unverified.

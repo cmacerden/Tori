@@ -29,7 +29,8 @@ Updated: 2026-11-30 (Asia/Singapore).
   passed. User subsequently confirmed **SQL Passed; Forget pairing Done**.
   The scoped synthetic fixture was cleaned up with accounts/profiles preserved;
   no independent agent hosted count or Chrome storage check followed.
-  No commit/push/deployment; Tasks 1–4 remain unchecked.
+  Commit `8842b2e` was then pushed to `origin/monitoring` with the user's explicit
+  approval for the testing deployment. Tasks 1–4 remain unchecked.
 
 - **Synthetic browser fixture cleaned up (user-confirmed).** Core six-type
   journey, refresh/resume, blank retake/highest score and untimed stop passed.
