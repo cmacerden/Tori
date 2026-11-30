@@ -65,6 +65,20 @@ it("rejects unsupported versions, extra fields and client-chosen destinations", 
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
+it("pairs only a matching class/activity on the canonical player page", async () => {
+  const playerSender = { ...sender, url: `${origin}/student/classes/${classId}/activities/${activityId}` };
+  fetchMock.mockResolvedValueOnce(Response.json(credential));
+  expect(await handle(request({ type: "pair", challenge }), playerSender)).toMatchObject({ state: "ready" });
+  const calls = fetchMock.mock.calls.length;
+  for (const url of [
+    `${origin}/student/classes/${classId}/activities/a0310000-0000-4000-8000-000000000099`,
+    `${origin}/student/classes/a0310000-0000-4000-8000-000000000099/activities/${activityId}`,
+    `${origin}/student/classes/not-a-uuid/activities/${activityId}`,
+    `${origin}/student/attempts/a0310000-0000-4000-8000-000000000051`,
+  ]) await expect(handle(request({ type: "pair", challenge }), { ...sender, url })).rejects.toThrow();
+  expect(fetchMock).toHaveBeenCalledTimes(calls);
+});
+
 it("stores a scoped token only in trusted session storage and never returns it to the page", async () => {
   const result = await pair();
   expect(storage.binding).toMatchObject({ credential, tabId: 8, windowId: 3 });

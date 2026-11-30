@@ -4,14 +4,16 @@ import { EventEmitter } from "node:events";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
-import { access, mkdtemp, rm } from "node:fs/promises";
+import { access, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-assert(process.argv.slice(2).every(arg => ["--smoke", "--minimize-check"].includes(arg)),
-  "Only --smoke or --minimize-check is supported; no personal profile or backend is accepted.");
+assert(process.argv.slice(2).every(arg => ["--smoke", "--minimize-check", "--notification-denied-check"].includes(arg)),
+  "Only --smoke, --minimize-check or --notification-denied-check is supported; no personal profile or backend is accepted.");
 const smoke = process.argv.includes("--smoke");
 const minimizeCheck = process.argv.includes("--minimize-check");
-assert(!(smoke && minimizeCheck), "Run headless smoke and headed minimize checks separately.");
+const notificationDeniedCheck = process.argv.includes("--notification-denied-check");
+assert([smoke, minimizeCheck, notificationDeniedCheck].filter(Boolean).length <= 1,
+  "Run smoke, minimize and notification-denied checks separately.");
 const origin = "http://127.0.0.1:3000";
 const extensionId = "micnaegjnmkjgfgfamcnbhiakoibppba";
 const studentId = "a0310000-0000-4000-8000-000000000002";
@@ -189,6 +191,13 @@ try {
     if (await access(candidate).then(() => true, () => false)) { executable = candidate; break; }
   }
   assert(executable, "Google Chrome was not found in a standard Windows installation location.");
+  if (notificationDeniedCheck) {
+    // shortcut: seed a Chromium-specific notifier preference; revisit if Chrome stops honoring it.
+    await mkdir(join(dir, "Default"));
+    await writeFile(join(dir, "Default", "Preferences"), JSON.stringify({
+      message_center: { disabled_extension_ids: [extensionId] },
+    }), { flag: "wx" });
+  }
   chrome = spawn(executable, [
     `--user-data-dir=${dir}`, "--remote-debugging-pipe", "--enable-unsafe-extension-debugging",
     "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-sync",
@@ -355,7 +364,11 @@ try {
   await begin();
   showWorker();
   await evaluate(() => { document.querySelector("#status").textContent = "Synthetic active session ready. Follow the five cases below."; });
-  if (minimizeCheck) {
+  if (minimizeCheck || notificationDeniedCheck) {
+    const workerTargets = (await cdp("Target.getTargets")).targetInfos.filter(target => target.type === "service_worker" && target.url === workerUrl);
+    assert(workerTargets.length && workerTargets.every(target => !target.attached),
+      "The harness must not attach a debugger to the extension worker.");
+    console.log("Chrome:", (await cdp("Browser.getVersion")).product);
     await evaluate(() => { document.querySelector("#minimize").click(); });
     await expect.poll(() => evaluate(() => document.querySelector("#status").textContent),
       { timeout: 15_000 }).toContain("Results are frozen");
@@ -368,7 +381,16 @@ try {
     assert.equal(report.totals.unknown, 0);
     assert.equal(report.totals.duplicateCritical, false);
     assert.equal(report.droppedEvents, 0);
-    console.log("PASS: headed Chrome confirmed minimize/restore and recorded one departure/critical/return. This does not replace user physical sleep or notification checks.");
+    if (notificationDeniedCheck) {
+      const warnings = (await readJournal()).observations.filter(event => event.kind === "warning");
+      assert(warnings.some(event => event.warning === "attempted"));
+      assert.equal(warnings.filter(event => event.warning === "denied").length, 1);
+      assert(!warnings.some(event => ["accepted", "failed"].includes(event.warning)));
+      assert.equal(report.totals.warning, "denied");
+      console.log("PASS: headed Chrome returned notification permission denied and persisted one departure/critical/return without duplicates or dropped records. Only the disposable profile's notifier preference was changed; no API mock or worker debugger.");
+    } else {
+      console.log("PASS: headed Chrome confirmed minimize/restore and recorded one departure/critical/return. This does not replace user physical sleep or notification checks.");
+    }
   } else if (smoke) {
     assert.equal(await evaluate(() => document.querySelector("h1").textContent), "Tori: isolated laptop check");
     assert.equal(await evaluate(() => fetch("/api/monitoring/contact", { method: "POST", body: "{}" }).then(response => response.status)), 403);

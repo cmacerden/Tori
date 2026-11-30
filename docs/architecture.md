@@ -1,8 +1,8 @@
 # Tori system architecture
 
-Updated: 2026-11-19 (Asia/Singapore).
+Updated: 2026-11-29 (Asia/Singapore).
 
-**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact, local focus, active delivery/retry, overflow reporting, credential renewal and authenticated after-end recovery exist. The user confirmed the ingestion, overflow, renewal, recovery and transport-gap rollback fixture passed on hosted development. Integrated hosted Chrome delivery/recovery, complete browser start, the player, Forms and deployment remain pending. The separate welcome preview is preserved.
+**Status:** Foundation, quiz publication, guarded attempt services, answer finalization and teacher/student grading are implemented and hosted-verified; Docker is not required. Stage 3 pairing/contact, local focus, active delivery/retry, overflow reporting, credential renewal and authenticated after-end recovery exist. The user confirmed hosted rollback checks and a controlled real-Chrome after-end recovery happy path. The [Task 4 player](exam-player.md) is implemented; Student entry was enabled 2026-11-30 by explicit user direction for a testing deployment, while its hosted development migration, player rollback fixture and five compatibility reruns passed (user-confirmed, 2026-11-30). Complete authenticated browser player/start/negative checks remain pending and no capability claim follows from the enablement. Reports, Forms and deployment remain pending. The separate welcome preview is preserved.
 
 **Source of truth:** [Approved version 1 design](superpowers/specs/2026-11-18-tori-design.md).
 
@@ -38,7 +38,7 @@ Version 1 has Student and Teacher roles. It excludes webcam/audio/screen capture
 
 ## 2. Website-extension connection
 
-**Pairing/readiness implemented; complete exam flow pending:** authenticate first; bind monitoring to one student, activity, attempt, and session. Exact implemented endpoints, budgets and pending gates live in the [monitoring protocol](monitoring-protocol.md); the server-only capability boundary is recorded in [ADR 0005](adr/0005-monitoring-pairing.md). The following sequence describes the intended full integration, not a working player.
+**Pairing/readiness implemented; player integration gated:** authenticate first; bind monitoring to one student, activity, attempt, and session. Exact implemented endpoints, budgets and pending gates live in the [monitoring protocol](monitoring-protocol.md); the server-only capability boundary is recorded in [ADR 0005](adr/0005-monitoring-pairing.md). The gated player keeps readiness and exam controls in the same document/tab. The following sequence describes the full integration, not a hosted-verified enabled player.
 
 ```mermaid
 sequenceDiagram
@@ -51,7 +51,9 @@ sequenceDiagram
     Ext->>Server: Redeem challenge and confirm readiness
     Web->>Server: Start or resume attempt
     Server->>Server: Validate access and bind attempt atomically
-    Server-->>Ext: Scoped monitoring credential + attempt context
+    Web->>Ext: Check active contact after reservation
+    Ext->>Server: Existing scoped credential contact
+    Server-->>Ext: Active attempt context + updated expiry
     Server-->>Web: Attempt ID + safe exam content
 ```
 
@@ -148,7 +150,7 @@ Verification can finish after monitoring ends without reopening it. Teacher clos
 
 ## 6. Monitoring rules and recovery
 
-Local focus collection is partially implemented; its active-only binding, durable journal and conservative uncertainty behavior are defined in the [protocol](monitoring-protocol.md#local-focus-observations-task-2-partial) and [ADR 0006](adr/0006-local-focus-observation.md). The [active ingestion backend](monitoring-protocol.md#active-ingestion-and-transport-gaps-task-3-partial) stores observations, closed transport gaps and overflow notices separately; [extension delivery](monitoring-protocol.md#extension-delivery-and-retry-task-3-partial) handles batches, acknowledgements, retry and the separate after-end recovery grant. The diagram describes intended full behavior; hosted integration, the open-gap status UI and the player are not implemented.
+Local focus collection is partially implemented; its active-only binding, durable journal and conservative uncertainty behavior are defined in the [protocol](monitoring-protocol.md#local-focus-observations-task-2-partial) and [ADR 0006](adr/0006-local-focus-observation.md). The [active ingestion backend](monitoring-protocol.md#active-ingestion-and-transport-gaps-task-3-partial) stores observations, closed transport gaps and overflow notices separately; [extension delivery](monitoring-protocol.md#extension-delivery-and-retry-task-3-partial) handles batches, acknowledgements, retry and the separate after-end recovery grant. The gated player derives a connection warning from latest contact without updating it. Hosted player integration remains pending; the diagram is not verification of real observation coverage.
 
 Leaving means activating another tab/window, minimizing the exam window, or focusing another application.
 

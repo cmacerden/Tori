@@ -1,6 +1,6 @@
 # ADR 0007: Active monitoring ingestion and transport gaps
 
-Date: 2026-11-27. Status: Accepted for the partial Task 3 delivery increment, extended with after-end recovery; synthetic-server Chrome integration and disposable-PostgreSQL fixtures passed, hosted delivery/recovery pending.
+Date: 2026-11-27. Status: Accepted for the partial Task 3 delivery increment, extended with after-end recovery. Synthetic-server Chrome and disposable-PostgreSQL checks passed; a controlled user-run hosted recovery happy path was subsequently confirmed. Complete hosted player/start/negative checks remain pending.
 
 ## Decision
 
@@ -18,4 +18,4 @@ After an attempt ends, accept late journal records through a separate website-re
 
 - There is no new browser permission or privileged application client. New detailed tables cannot be read through browser roles; the completed teacher report is a separate task.
 - Active ingestion rejects an ended session; recovery uses its own grant, locks, window and receipt flag. Ended attempts stay ended.
-- Hosted delivery/recovery and renewal, retention and live capacity are not established. [Monitoring protocol](../monitoring-protocol.md#active-ingestion-and-transport-gaps-task-3-partial) is the authoritative request/lifecycle description.
+- The controlled hosted recovery result does not establish the complete player/negative/renewal workflow, retention or live capacity. [Monitoring protocol](../monitoring-protocol.md#active-ingestion-and-transport-gaps-task-3-partial) is the authoritative request/lifecycle description.

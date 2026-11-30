@@ -99,6 +99,10 @@ async function dispatch(message: unknown, sender: chrome.runtime.MessageSender):
     sender.tab?.id === undefined || sender.tab.windowId === undefined) throw new Error("Unsupported page.");
   const studentPage = url.pathname === "/student" || url.pathname.startsWith("/student/");
   const teacherPage = url.pathname === "/teacher" || url.pathname.startsWith("/teacher/");
+  const playerPath = /^\/student\/classes\/([^/]+)\/activities\/([^/]+)$/.exec(url.pathname);
+  const playerTarget = playerPath && z.object({ classId: z.uuid(), activityId: z.uuid() }).safeParse({
+    classId: playerPath[1], activityId: playerPath[2],
+  });
   const { command } = request;
   if (command.type === "clear") {
     if (!studentPage && !teacherPage && url.pathname !== "/login") throw new Error("Unsupported page.");
@@ -116,7 +120,9 @@ async function dispatch(message: unknown, sender: chrome.runtime.MessageSender):
     return unpaired();
   }
   if (command.type === "pair") {
-    if (url.pathname !== "/student/extension") throw new Error("Open extension setup.");
+    if (url.pathname !== "/student/extension" && !playerTarget?.success) throw new Error("Open extension setup or an exam.");
+    if (playerTarget?.success && (command.challenge.classId !== playerTarget.data.classId ||
+      command.challenge.activityId !== playerTarget.data.activityId)) throw new Error("Exam pairing mismatch.");
     // Preserve only this student's unacknowledged observations for same-attempt recovery.
     const previous = journalOwnerSchema.safeParse((await chrome.storage.local.get("observer")).observer);
     if (!previous.success || previous.data.context.studentId !== command.challenge.studentId) {
@@ -139,6 +145,7 @@ async function dispatch(message: unknown, sender: chrome.runtime.MessageSender):
     return unpaired();
   }
   if (command.type === "identify" || !binding || binding.tabId !== sender.tab.id || binding.windowId !== sender.tab.windowId) return unpaired();
+  if (playerTarget?.success && binding.credential.activityId !== playerTarget.data.activityId) return unpaired();
   return contact(binding);
 }
 

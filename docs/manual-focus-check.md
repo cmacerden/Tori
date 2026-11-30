@@ -1,6 +1,6 @@
 # Isolated physical Chrome checks
 
-Updated: 2026-11-27. **Status:** Task 2 manual harness; physical results require user confirmation. This is not a real exam or a hosted authorization check.
+Updated: 2026-11-30. **Status:** Task 2 manual harness; physical results require user confirmation. This is not a real exam or a hosted authorization check.
 
 ## Run
 
@@ -69,3 +69,28 @@ native Chrome evidence, separate from the user's physical result and notificatio
 visibility.
 
 The implementation boundary and pending gates remain in the [monitoring protocol](monitoring-protocol.md#local-focus-observations-task-2-partial) and [implementation progress](implementation-progress.md). Do not check off Task 2 until all required evidence is recorded.
+
+## Actual Chrome notification denial
+
+```powershell
+node tests/manual/focus-chrome.mjs --notification-denied-check
+```
+
+This headed assert-based check creates a fresh disposable profile with Chrome's
+`message_center.disabled_extension_ids` preference containing only Tori's public
+extension ID. Chrome's extension notifier setting is separate from the site
+Notifications control, which can be locked as “Allowed by extension.”
+The test does not mock the API, alter the manifest, attach worker DevTools or
+change personal Chrome/Windows settings.
+
+It uses the same native six-second minimize/restore case and requires a persisted
+warning attempt followed by exactly one `denied` result, one departure, one critical
+event and one return, with no unknown intervals, duplicate criticals or dropped
+records. It closes Chrome and removes only its temporary profile. A pass establishes
+real installed-Chrome behavior under a seeded notifier preference, not a user
+denying a permission prompt, OS suppression or hosted authorization.
+
+The preference is Chromium-specific; assertions must fail rather than substitute
+a mock if a future Chrome version stops honoring it. Its implementation is in
+[Chromium's notifier state tracker](https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/notifications/notifier_state_tracker.cc)
+and [extension notification API](https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/extensions/api/notifications/notifications_api.cc).

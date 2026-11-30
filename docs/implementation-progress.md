@@ -248,3 +248,338 @@ Agent verification: **185 unit tests**, workspace typecheck, lint, SQL statement
 Five focused Chrome checks passed across the isolated runs. The after-end test supplies a synthetic grant through the setup-page bridge and checks the separate bearer, exact acknowledgement, drain and no recovery heartbeat. It does not exercise the recovery button's authenticated registration against hosted Supabase. No hosted migration, personal-profile change, student Start/list action, commit or push. Task 3 remains unchecked pending hosted recovery and the remaining browser gates.
 
 Hosted follow-up: the user confirmed the read-only preflight returned the expected 007 present / 008–010 absent state, then independently applied migrations `202611190008`, `202611190009` and `202611190010` in order and reported each successful. The user reported **PASS** for the complete `tests/db/monitoring-ingest.sql` rollback fixture on the development project. These are user-reported SQL Editor results, not agent-run hosted checks. Integrated hosted Chrome registration/upload and the other Stage 3 gates remain unverified; Task 3 remains unchecked.
+
+Hosted recovery retry setup (2026-11-29): the user confirmed the test Chrome extension was enabled and the development SQL Editor was ready. They reported the expected read-only preflight counts (two verified synthetic accounts, one previous fixture attempt, and no collisions for the new fixture IDs), then **PASS: fresh 60-minute recovery fixture created**. The committed synthetic class/activity/version use IDs `a0420000-0000-4000-8000-000000000011`, `a0420000-0000-4000-8000-000000000021` and `a0420000-0000-4000-8000-000000000031`; the previous `a041` fixture was not modified. The new fixture needs scoped cleanup after testing. Agent HTTP verification returned 200 for the local login page. Pairing/start, offline buffering and actual after-end recovery for this retry are not yet confirmed.
+
+Retry start checkpoint: the user reported **PASS** for the guarded `a042` start transaction and confirmed the setup page's **Last contact confirmed: attempt connected** message after selecting Check extension. This confirms the user-observed start/contact checkpoint, not focus coverage or recovery. Offline buffering, ending and after-end upload remain pending.
+
+Retry buffering checkpoint: the user reported **0** queued observations for the `a042` activity after the requested offline focus exercise. Buffering is not a pass; no conclusion about the cause or recovery correctness is established. The next step is to inspect extension state without ending the attempt or clearing the journal.
+
+Retry server diagnosis (user-provided SQL result): the `a042` attempt was `timed_out`, with deadline `2026-11-28T20:06:15.162347Z`, monitoring end `2026-11-28T20:07:00.026984Z`, and last contact `2026-11-28T19:07:12.531190Z`. At server time `2026-11-28T20:19:55.709568Z`, both stored observations and `received_after_end` counts were zero. The user confirmed the extension was disabled and internet reconnected before this query. This retry has not verified buffering or recovery; the result does not establish why contact stopped or why observations were absent. Inspect retained local journal state before creating another fixture.
+
+Retry local diagnosis: after re-enabling Tori, the user reported `journalExists: false`, `activityId: null`, `totalQueued: 0`, `overflowNotices: 0`, and `lastRecordedAt: null` from the read-only local-storage summary. No recoverable journal was present at that check. This does not establish whether it was never created or was subsequently cleared; verify the installed extension build before another timed fixture.
+
+Installed-code marker check: the user reported the expected public extension ID, version `0.1.0`, and all four markers present (focus observation, minimize fix, delivery acknowledgements and recovery offers). This rules out absence of those packaged code markers, not runtime failures or a stale revision sharing the same version. Recovery remains unverified.
+
+The user was unsure whether a journal-clearing navigation/action occurred after connection and reported no Errors button on the extension card. Agent reran `focus-chrome.test.ts`, `extension-pairing.test.ts` and `event-queue.test.ts`: **49 tests passed across three files**. These unit results do not explain the missing hosted journal or establish a browser pass. The next controlled run must confirm journal creation immediately after active contact, before the offline exercise, with no intervening logout/login/Forget actions.
+
+Controlled `a043` run: the user reported PASS for creation of a fresh 60-minute synthetic fixture (class/activity/version IDs use prefix `a043`, with the same suffixes as the earlier fixtures), then PASS for the guarded start transaction and **attempt connected**. Their immediate service-worker summary showed `bindingExists: true`, `activeAttemptPresent: true`, credential expiry `2026-11-28T20:43:22.076766Z`, `journalExists: true`, the expected `a043` activity, and zero queued observations while online. This confirms user-observed journal creation for this run; zero queued online does not establish event receipt or offline buffering. The new fixture also needs scoped cleanup. Offline buffering and recovery remain pending.
+
+Controlled `a043` offline checkpoint: the user provided a service-worker summary at `2026-11-28T20:30:50.140Z` showing the journal present and **five queued observations**, with credential expiry still in the future (`20:43:22.076766Z`). The reported events were a return at `20:30:16.852Z`, departure at `20:30:36.433Z`, warning attempts at `20:30:36.433Z` and `20:30:36.561Z`, and a critical at `20:30:41.180Z`. This is user-reported evidence of local buffering, not hosted receipt or recovery; extension-disabled/reconnected state must be confirmed before ending the attempt and attempting recovery.
+
+Controlled `a043` end checkpoint: the user reported successful guarded submission with state `submitted`, deadline `2026-11-28T21:28:22.064569Z`, monitoring end `2026-11-28T20:32:30.313040Z`, last contact `2026-11-28T20:29:56.557109Z`, **four stored observations** and **zero received_after_end**. These are the pre-recovery comparison values. All five reported queued event timestamps precede the effective end. Actual recovery registration/upload and preservation of the baseline contact/state/deadline/end still need verification.
+
+Controlled `a043` hosted recovery: after enabling the extension, reloading only the setup webpage and selecting Recover queued events, the user reported **Recovery queued in Chrome. This does not change your submission.** Their subsequent scoped SQL result showed **13 stored observations, nine received_after_end**, with state `submitted`, deadline, monitoring end and last contact exactly unchanged from the baseline above. This is user-reported evidence of actual authenticated setup-button registration and hosted after-end upload for this attempt. The earlier five-event journal snapshot was not a final pre-disable count; the cause/content of the additional four recovered observations has not been inspected. Local acknowledgement/drain and a stable follow-up server count remain to be checked before closing this checkpoint. Other Stage 3 gates and fixture cleanup remain pending; Tasks 1–3 stay unchecked.
+
+Controlled `a043` recovery completion: the user confirmed the follow-up SQL still returned **13 total / nine received_after_end**, with unchanged state/deadline/end/contact. Their final service-worker summary reported **zero eligible events queued, zero excluded post-end events, and no recovery grant present**. The authenticated hosted recovery happy path, local queue drain and grant removal passed this controlled user-run checkpoint. The additional four recovered records were not individually inspected, and a stable count is not a separate lost-ack/deduplication stress test. Synthetic `a041`, `a042` and `a043` fixture cleanup remains pending. No plan checkbox is advanced: the other required Stage 3 browser/negative/overflow gates remain open.
+
+Hosted fixture cleanup (user-confirmed): preflight returned all three expected synthetic class owners, no unrelated activities/members, one attempt per class and zero active attempts. After receiving the guarded class-scoped cleanup transaction, the user reported **zero remaining test classes, activities and attempts** for `a041`, `a042` and `a043`. The supplied transaction preserves auth accounts/profiles and relies on migration-defined cascades for related test data; dependent-table counts and account/profile preservation were not independently queried. The requested Chrome Forget pairing action was not separately confirmed. Remaining monitoring/browser gates are unchanged.
+
+## Stage 3 Task 4 — gated quiz player (2026-11-29, partial)
+
+User approved building Task 4 before the remaining monitoring gates, without exposing real Student Start/list actions. Added canonical activity/readiness/player and attempt-receipt routes, all refused while `studentPlayerEnabled = false`; the class list and every player Server Action honor the same server-only constant. No URL/environment bypass, new elevated client, hosted write, commit or push.
+
+The player reuses the existing atomic reservation/finalization services and house quiz answer controls for all six types. It keeps the same document/tab through readiness and start/resume, asks for active extension contact, serializes autosave/refresh/submit, persists scoped local drafts, preserves newer edits during a save, resolves stale-copy conflicts explicitly, checks server time rather than client-submitting on countdown zero, and supports untimed stop and separate timed late-draft review. Owl state, contact interruption, completion and hidden grades stay separate. Existing teacher grade preparation/review/release remains unchanged. See [player contract](exam-player.md) and [ADR 0008](adr/0008-gated-quiz-player.md).
+
+New migration `202611290001_quiz_player.sql` is **not applied to hosted development**. It adds narrowly authorized Student summary/attempt projections without widening direct version RLS, durable `answer_revision` including empty saves, exact immediately preceding lost-ack retry handling, validated/deduplicated late drafts, and correct multi-row matching validation. The shared late-save parser now accepts revision zero. The updated answer-finalization rollback fixture distinguishes exact retry from stale changed content.
+
+Agent verification: workspace typechecks, lint (zero errors; one existing unused-variable warning in unrelated `setup-preview/app.js`), SQL statement parsing, extension build and an isolated production webpack build passed. Disposable PGlite PostgreSQL passed quiz-player, pairing, attempt-start, answer-finalization, monitoring-ingest and grading-release rollback fixtures. Two installed-Chrome/synthetic-service player checks passed (six controls/save/refresh/resume/submit; offline failure/expiry/separate draft recovery), plus the existing installed-Chrome pairing check and unauthenticated builder guard. Three authenticated builder cases were skipped because no test identities were configured. A desktop player screenshot was inspected; a 768px overflow check passed. Final unit count and documentation checks are recorded below. These are not hosted player evidence.
+
+Task 4 remains unchecked: the new migration/rollback fixture need user-confirmed hosted verification, and the full authenticated teacher-create → student-take → teacher-review/release → student-grade journey, retake/untimed/blank cases and remaining monitoring/browser gates still need integrated checks. No 30-student capacity claim.
+
+Final Task 4 agent rerun: **208 unit tests passed across 28 files**. Final workspace typecheck, lint (same unrelated warning), SQL parsing, the updated disposable quiz-player fixture, both installed-Chrome player checks and the isolated production webpack build passed. Repeated refresh/save requests are coalesced; regression tests cover slow requests, stale-copy resolution requiring fresh server data, logout/unmount replies, answer-set limits, blanks and untimed stop. All **114 local link targets** in the changed guidance/docs resolved (anchors not validated); the modified Mermaid sequence was reviewed manually, not rendered by diagram tooling. The production build used a temporary source copy without copying `.env.local` or touching the running dev server's build directory. Final local login HTTP check returned 200; the dev server was left running.
+
+## Stage 3 Task 2 — actual Chrome notification denial (2026-11-30)
+
+The user requested localhost/testing. Agent started `npm.cmd run dev --workspace
+@tori/web` and verified `/login` returned HTTP 200. The user confirmed the isolated
+manual test window was ready, then reported its site Notifications control was
+locked at “Allowed by extension”; that manual settings attempt is **not checked**,
+not a denial pass. Windows settings were not changed by the agent.
+
+With explicit user approval, added `--notification-denied-check` to the existing
+manual harness. It seeds only a fresh disposable profile's Chromium extension
+notifier preference, keeps the production bundle/manifest unchanged, and uses the
+existing native minimize/restore case with no API mock or worker debugger.
+Agent-run **Chrome/158.0.8127.88 passed**: persisted warning `attempted` then
+`denied`, one departure, one critical at 5,010 ms, one return at 6,029 ms,
+zero unknown intervals, duplicate criticals or dropped records. The check exited
+successfully after closing its Chrome and deleting its temporary profile. This
+verifies real Chrome API denial under controlled profile configuration, not a
+manually denied prompt or a hosted exam.
+
+Extension build, all **208 unit tests across 28 files** (including 25 focused
+focus/adapter tests), workspace typechecks, lint (zero errors; the existing
+unrelated `setup-preview/app.js` warning), natural-idle `--smoke` and headed
+`--minimize-check` harness regressions passed. The normal-profile regression
+returned `accepted`, distinct from the denial case. Task 2 stays unchecked; this
+closes the actual-denial browser case only, not all physical/sleep evidence or
+the remaining integrated monitoring/player gates. No hosted writes, player-gate
+change, commit or push. All 56 local Markdown link targets in the changed guidance/
+docs resolved (anchors not checked); no diagrams changed. The user confirmed
+closing the earlier manual test window, and its
+harness exited successfully through the temporary-profile cleanup path.
+
+After testing, the user requested stopping localhost. Agent terminated the
+Next.js listener and verified port 3000 had no listener; the dev command exited.
+
+### Hosted player verification approved; sign-in blocked (2026-11-30)
+
+The user requested restarting localhost and explicitly approved the hosted
+quiz-player migration and integrated teacher/student tests. Agent restarted the
+dev server and confirmed `/login` HTTP 200; SQL statement parsing passed for all
+repository migrations/fixtures. Chrome browser automation connected, but the
+Supabase dashboard was signed out. The user-login handoff timed out and a fresh
+snapshot still showed sign-in. No development project/schema was confirmed,
+migration applied, fixture run or hosted data changed. Migration and integrated
+results remain pending. The player gate is still closed; local-only integrated
+test access needs agreement before dependent browser tests. Localhost is running.
+
+Hosted player preflight (user-run): the user chose to run SQL themselves and
+confirmed the read-only result matched `false | false | false | true | 0`:
+no `attempts.answer_revision`, no player list/read projections, monitoring recovery
+registration present, and zero `a044` synthetic auth-user collisions. These are
+user-confirmed checks on their selected development project, not agent dashboard
+verification or a complete prerequisite-schema check. Migration application and
+rollback fixtures remain pending.
+
+Hosted player migration (user-run): the user reported **migration passed** after
+running the complete `202611290001_quiz_player.sql` in the development SQL Editor.
+Treat this migration as applied; do not reapply it. The quiz-player rollback
+fixture, compatibility fixtures and integrated teacher/student journey remain
+pending. The application player gate remains closed.
+
+Hosted quiz-player rollback fixture (user-run): the user reported **passed** for
+the complete `tests/db/quiz-player.sql` after the migration. This confirms their
+reported hosted SQL-role projection/isolation/save-revision/late-draft checkpoint,
+not authenticated website/Chrome integration. Pairing, attempt-start,
+answer-finalization, monitoring-ingest and grading-release compatibility reruns
+remain pending. Task 4 remains unchecked and the player gate remains closed.
+
+Hosted compatibility reruns (user-run): the user supplied successful void assertion
+outputs for `pairing.sql` (`assert_pairing`), `attempt-start.sql` (`assert_attempt`),
+`answer-finalization.sql` and `grading-release.sql` (`assert_final`), plus explicit
+`PASS: monitoring ingestion, overflow, gaps, renewal and after-end recovery` for
+`monitoring-ingest.sql`. No errors were reported for the requested whole-file
+rollback runs. Record all five as user-confirmed hosted compatibility passes,
+not agent-executed checks or authenticated browser evidence. The integrated
+teacher/student journey and remaining monitoring gates are still pending;
+Task 4 stays unchecked and the player remains disabled.
+
+### Controlled authenticated localhost player journey (2026-11-30, partial)
+
+User explicitly approved temporary local gate activation with synthetic accounts,
+restoration after testing, and no commit/push/deployment. Agent used the real
+Chrome browser through the authenticated localhost app and hosted development;
+the user privately performed each teacher/student sign-in. No passwords, keys,
+enrollment codes or auth storage were read or written to source.
+
+Synthetic fixture created through teacher UI: class
+`335930ae-abfa-45e6-94eb-76125265a4c1`, title
+`Synthetic player integration 2026-11-30`; six-type published quiz
+`be0bbe0b-fe60-4767-8476-83d01bdf6f55`, 60 minutes, three allowed attempts.
+The synthetic student joined through the class-code form. Initial player start
+failed readiness with “Check extension setup and pair again from Tori.”
+After rebuilding the extension, the user reloaded Tori and the agent reloaded the
+page; start then succeeded. This is consistent with stale loaded extension code,
+not proof of the original failure's cause.
+
+Agent-observed hosted browser passes:
+
+- Canonical activity page paired and started in the same tab/document; active
+  monitoring contact was confirmed. All six answer types autosaved.
+- Attempt `8cbd4daf-498c-48ac-8ba0-95254eaa76a7` refreshed/resumed as attempt 1,
+  preserving all six server-saved answers, the attempt ID and the decreasing timer.
+- Submit produced Submitted / Tori asleep, disabled every answer control and
+  removed Submit. The attempt route redirected to the correct ended receipt.
+- Student released-grade page showed no scores before release. Teacher review
+  displayed all saved answers and five correct objective grades; long text stayed
+  pending, with release disabled. Teacher confirmed its point, released the grade,
+  and the student then saw **6.00 / 6.00**.
+- Student accessing the teacher quiz route redirected to `/student`; teacher
+  accessing the student attempt route redirected to `/teacher`. These do not
+  establish peer/other-teacher isolation or the complete monitoring negative suite.
+- Blank retake `6201e82d-7ab0-4bb3-bd38-1cc3d2c3e279` started as attempt 2 with
+  a different ID and no carried answers, then submitted blank successfully.
+  Student still saw the previously released 6/6. This retake has not yet been
+  prepared/manually finalized/released; lower-finalized-retake highest-score
+  verification remains pending.
+- Untimed quiz `b6e260c4-16e3-4112-afdf-d617bb76f1e7`, attempt
+  `b4b4ea57-ddfa-4926-8568-096ac17845f0`, showed Untimed and a stop confirmation
+  explaining incomplete status/attempt consumption. Confirm stop ended monitoring,
+  showed Stopped — incomplete, and exhausted its one allowed attempt.
+
+Offline deadline case **failed**: one-minute quiz
+`921480bc-d6b9-4d66-88e7-bd446d0a223b`, attempt
+`b04ee584-1958-49da-85ac-62b0d622b005`, saved True online with 58 seconds remaining.
+The user approved a physical internet disconnect, then reported they disconnected
+but **did not select False before Login appeared**. Agent observed
+`/login?notice=verify` / “Verify your email before continuing” and zero website
+attempt-draft keys. No unsaved edit was confirmed, so this is **not evidence of
+draft loss**, late-draft recovery or successful deadline handling. Inspect hosted
+attempt/final-answer state separately; no final server state is asserted here.
+
+Source diagnosis: `requireActor` redirects auth errors, missing users and
+unverified users to the same verify notice. Player actions invoke it outside
+their try/catch; periodic refresh can therefore navigate away on an auth outage.
+Login mounts account cleanup, which clears local attempt drafts and extension
+pairing/journal. This is a potential draft-loss path, not demonstrated loss in
+this run. Proposed narrow fix: handle auth failures inside each player action's
+existing error boundary, without weakening authorization or changing global auth.
+Implementation needs user direction before continuing.
+
+Agent restored `studentPlayerEnabled = false` immediately after the blocker.
+Synthetic class, three quizzes and four attempts remain for diagnosis/further
+testing; no cleanup, commit, push or deployment occurred. Localhost remains
+running. Task 4 and monitoring Tasks 1–3 remain unchecked.
+
+### Player auth-outage fix and hosted offline retry (2026-11-30)
+
+User approved the narrow fix and retest. Moved `requireActor("student")` inside
+each of the four player actions' existing try/catch blocks. Authentication,
+verified role checks and database authorization remain mandatory; rejected auth
+never calls attempt services. The mounted player receives its existing generic
+error instead of following a Login redirect. Global page guards, explicit logout
+and shared-device cleanup are unchanged; manual offline navigation is not covered
+by this fix.
+
+Added `tests/unit/player-actions.test.ts`: two auth/unreachable/redirect cases
+failed before editing the actions; afterward all three new tests passed,
+including successful delegation. Final verification with the gate restored:
+**211 unit tests across 29 files**, workspace typechecks, lint (same unrelated
+`setup-preview/app.js` warning), three installed-Chrome synthetic-service
+regressions (pairing and both player cases), and an isolated production webpack
+build passed. The production build used a temporary source copy, copied no
+environment files, and did not touch the running dev server's build directory.
+
+Agent completed teacher preparation of blank retake 2: five objective zeros,
+manual long-text grade explicitly confirmed at zero, then released **0/6**.
+Teacher highest finalized result and the student released-score page both
+remained **6/6 from attempt 1**.
+
+Teacher UI copied the ended one-minute quiz to a fresh published activity,
+`84e139fe-c4a1-443c-9f07-06b0ac6709b4` (`Synthetic offline deadline retry`).
+With user-approved temporary local gate activation, the student started attempt
+`69e4aec1-a782-49c5-bcc2-75ff056d9acd` and saved True online with 58 seconds
+remaining. The user confirmed **Works** for physically disconnecting, selecting
+False before expiry and keeping the same page open without a Login redirect.
+After reconnecting, the agent observed Time ended / Tori asleep, locked answer
+controls, local False at revision 1, and submitted server answers `{"q1":true}`.
+The explicit recovered-draft action then reported successful separate recovery;
+the website draft key was removed only after acknowledgement, and a subsequent
+status refresh still showed submitted True separately from recovered False.
+This is real authenticated hosted browser evidence, not the synthetic e2e fixture.
+The auxiliary untimed/deadline quiz point values observed in the UI were 0.45
+and 0.52 respectively; these cases tested lifecycle behavior, not an asserted
+one-point grade. Their published contexts were not changed after starting.
+
+Agent restored `studentPlayerEnabled = false` again before final verification.
+The existing setup-page Recover queued events control for the retry returned
+**Recovery queued in Chrome. This does not change your submission.** This
+confirms recovery registration/activation, not monitoring delivery or queue drain.
+Added read-only `tests/db/hosted-player-readback.sql` to assert the scoped retry's
+timeout, unchanged saved/submitted True, exactly one separate False draft and
+zero active attempts in this synthetic class; it also returns aggregate
+monitoring/after-end counts. User execution and results are pending. Do not infer
+unchanged contact from this run; no pre-recovery SQL contact baseline was captured.
+
+Synthetic class now has four UI-created activities and five started attempts
+by the actions observed in this session; hosted count/cleanup is pending. Keep
+synthetic auth accounts/profiles. No commit, push, deployment or new migration.
+Remaining authenticated monitoring negatives/overflow/other required gates
+still prevent checking Tasks 1–4 or enabling shipped Student entry.
+
+Final handoff checks: SQL statement parsing (including the new read-only
+checkpoint), targeted whitespace checks and all 41 local links in this follow-up's
+four changed docs passed (anchors not checked; no diagrams changed). The agent
+closed its Tori browser tab without logging out/forgetting the pending monitoring
+recovery state. Localhost remains running; the source gate is confirmed false.
+
+Hosted offline retry readback (user-run): the user supplied the checkpoint's
+**PASS** result, state `timed_out`, saved/submitted `q1 = true`, exactly one
+recovered draft containing False, and **zero active test attempts**. This confirms
+the reported hosted answer-preservation/separate-draft checkpoint. The same row
+returned **five stored monitoring observations / zero received_after_end** for
+the retry attempt. Those counts do not verify monitoring after-end upload or
+queue drain for this attempt; the earlier setup-button “Recovery queued” message
+must not be treated as delivery proof. No pre-recovery contact baseline or final
+extension journal/grant summary was captured. The prior controlled `a043` hosted
+monitoring recovery happy path remains separate evidence. Fixture cleanup is
+still pending; keep the player gate closed.
+
+Cleanup preparation (user-approved): the user explicitly requested guarded
+cleanup SQL, to run themselves. Added `tests/db/hosted-player-cleanup.sql`, a
+committing transaction scoped to this session's exact synthetic class, four quiz
+IDs and five ended attempt IDs. It checks postgres role, class title/teacher
+email/role, student UUID/email/role, the sole expected membership and absence of
+extra quizzes/attempts or active sessions before deleting only the class.
+Postconditions check fixture/dependent removal and both auth accounts/profiles
+before commit. The older `hosted-browser-cleanup.sql` deletes accounts and must
+not be substituted.
+
+Agent validation: SQL statement parsing passed. Disposable PGlite PostgreSQL
+with repository migrations (excluding the scheduler-only deadline-job migration)
+and a bounded synthetic seed exercised the real cleanup body. An initial
+variable/table-name ambiguity was caught and corrected before handoff. The
+corrected script rejected wrong teacher, extra quiz, extra member and active
+attempt cases while preserving all five attempts. Its success path removed the
+class/dependent answers, final/recovered drafts, sessions and observation, while
+preserving all three seeded accounts/profiles and an unrelated class.
+No dependency was added; the existing temporary PGlite installation was reused.
+These are agent-run disposable checks, not hosted deletion evidence.
+Hosted cleanup and Chrome Forget pairing remain pending. Localhost is running
+and the player gate remains false.
+
+Cleanup completion (user-confirmed): the user reported **SQL Passed; Forget
+pairing Done** for the complete guarded player cleanup and Chrome popup action.
+Record the hosted cleanup's successful guards/postconditions as user-confirmed:
+the scoped synthetic class/activities/attempts were removed and both auth
+accounts/profiles preserved. The agent did not independently query hosted
+dependent-table counts or inspect Chrome storage afterward. This cleanup does
+not establish monitoring after-end receipt/drain for the retry (its recorded
+readback was five observations / zero after-end). Localhost remains running;
+the player gate remains false and Tasks 1–4 remain unchecked.
+
+### Player entry enabled for testing deployment (2026-11-30, user-directed)
+
+The user stated they must deploy Tori today and that the release is only for
+testing requirements, not full capability, so they explicitly directed enabling
+Student entry before the remaining monitoring gates. `studentPlayerEnabled` in
+`apps/web/src/server/attempts/player-gate.ts` is now `true`. This is a deliberate
+early enablement exception: it does **not** mark Task 4 or monitoring Tasks 1–3
+complete, does not add start/negative, overflow or renewal evidence, and does not
+support a 30-student capacity claim.
+
+The existing player regression was updated: it now asserts the gate is open and
+that all four player actions reach Student authentication instead of returning
+the disabled message. Both player unit files passed (4 tests). No schema,
+authorization, scoring or monitoring behavior changed; the database checks for
+verified identity, role, enrollment, publication, deadlines and attempt allowance
+are unchanged. Re-closing the gate is a one-line code change if directed.
+
+Documentation status in AGENTS.md, architecture, api-contracts, data-model,
+development, monitoring-protocol, exam-player, ADR 0008 and this handoff was
+updated to say enabled-for-testing while the remaining gates stay open. No
+commit, push, deployment or migration was performed by the agent.
+
+
+### Deployable extension origin (2026-11-30)
+
+`Student Start` requires extension readiness; the extension previously hard-coded
+`http://127.0.0.1:3000`, so a deployed site could not pair or start. The extension
+build now accepts `TORI_EXTENSION_ORIGIN` (bare http/https origin, default
+localhost). It injects the origin into the bundled content/background scripts and
+rewrites only the generated `dist/manifest.json` host permission/content-script
+match; the source manifest stays stable and the public unpacked ID is unchanged.
+
+First build attempt exposed that the script copied the source manifest after
+mutating the object, so the override silently did nothing; fixed by writing the
+generated manifest. A disposable check built with `https://tori.example.app` and
+confirmed the deployed origin in `content.js`, `background.js` and
+`dist/manifest.json`, then rebuilt the default localhost artifact. Repeated
+typecheck, **211 unit tests / 29 files**, `quiz-player` plus `extension-pairing`
+installed-Chrome tests, lint (same unrelated warning) and the webpack production
+build passed. No hosted write, commit, push or deployment.
+
+Deployment still needs the host's private environment variables, Supabase Auth
+redirect allow-list entry and a rebuild of the extension for the final domain.

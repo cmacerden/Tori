@@ -117,7 +117,7 @@ The signed-out grading check runs without the hosted fixture. A skipped authenti
 
 ## Monitoring pairing backend checks
 
-Status: Stage 3 Task 1 backend implemented; the user confirmed its hosted migration, pairing/reservation/finalization rollback checks and real readiness pairing on 2026-11-25. Active ingestion, Chrome upload/ack/retry and after-end recovery source exist; the user confirmed hosted monitoring migrations and their rollback fixture passed, while integrated hosted Chrome delivery/recovery remains pending. No authenticated exam start is exposed.
+Status: Stage 3 Task 1 backend implemented; the user confirmed its hosted migration, pairing/reservation/finalization rollback checks and real readiness pairing on 2026-11-25. Active ingestion, Chrome upload/ack/retry and after-end recovery source exist; the user confirmed hosted monitoring migrations and their rollback fixture passed, while integrated hosted Chrome delivery/recovery remains pending. Student exam entry is enabled for the testing deployment; hosted start/negative checks remain unverified.
 
 1. In the selected **development** project's SQL Editor, apply the unapplied [`202611190007_monitoring_protocol.sql`](../supabase/migrations/202611190007_monitoring_protocol.sql) once. This adds private challenge/credential tables, service-role-only redemption/contact RPCs and an atomic binding wrapper around the existing reservation function. Do not rerun older migrations.
 2. Run the whole [`tests/db/pairing.sql`](../tests/db/pairing.sql) separately. It uses bounded synthetic identities inside one transaction and ends with `ROLLBACK`. Report whether it finishes without errors or `FAILED:`; do not share challenge/credential values. Then rerun the existing `tests/db/attempt-start.sql` and `tests/db/answer-finalization.sql` rollback checks to verify reservation/finalization compatibility.
@@ -131,9 +131,37 @@ Protocol/security details and remaining Chrome gates: [monitoring protocol](moni
 
 The user confirmed migrations `202611190008`–`202611190010` and the complete [`tests/db/monitoring-ingest.sql`](../tests/db/monitoring-ingest.sql) rollback fixture passed on the selected hosted development project. Do not reapply them there. On another explicitly approved development project, verify migration state first, apply only missing migrations in order, then run the complete rollback fixture; expect `PASS: monitoring ingestion, overflow, gaps, renewal and after-end recovery`. No local reset or Docker is needed. Integrated hosted Chrome delivery remains unverified; do not collect real observations or enable student Starts in this increment.
 
+### Gated quiz-player increment (2026-11-29)
+
+The [player contract](exam-player.md) describes implemented Task 4 source and its server-only application gate, which was **enabled 2026-11-30** at the user's explicit direction for a testing deployment. **Do not apply migrations automatically or re-close the gate without user direction.** The user confirmed migration `202611290001_quiz_player.sql` applied to hosted development on 2026-11-30. Do not reapply it. It adds safe Student projections and durable answer-save revisions.
+
+The user confirmed the whole [`tests/db/quiz-player.sql`](../tests/db/quiz-player.sql) rollback fixture passed, followed by pairing, attempt-start, answer-finalization, monitoring-ingest and grading-release compatibility reruns. These SQL-role checks do not enable entry or verify authenticated browser integration. On another explicitly approved development project, first verify migration state and run complete rollback fixtures after applying only missing migrations. The answer-finalization fixture treats an exact immediately preceding save retry as idempotent; stale changed content still fails.
+
+`npm.cmd run test:e2e -- tests/e2e/quiz-player.spec.ts` builds a synthetic browser fixture in memory with existing esbuild and exercises the real player components and unpacked Chrome extension in an isolated temporary profile. All HTTP is intercepted; no login, hosted write or production gate override occurs. Build the extension first with `npm.cmd run build:extension`. Traces are off. A controlled user-run hosted monitoring recovery test has passed separately; the hosted player/grade-release journey and offline retry also passed, though monitoring after-end delivery for the retry was not verified.
+
+### Testing deployment (2026-11-30)
+
+The user directed a hosted testing deployment with Student entry enabled. Configure the host with these non-secret and secret values (never commit them):
+
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `TORI_ORIGIN=https://<deployed-origin>` (bare origin, HTTPS off localhost)
+- `SUPABASE_SERVICE_ROLE_KEY` (server-only; pairing/contact/recovery fail without it)
+- `TORI_EXTENSION_ID=micnaegjnmkjgfgfamcnbhiakoibppba`
+
+In the hosted Supabase dashboard, add `https://<deployed-origin>/auth/callback` to the Auth redirect allow list, or confirmation/recovery links return to the wrong host.
+
+The extension hard-codes its origin at build time. Build it for the deployed host before testers install it:
+
+```powershell
+$env:TORI_EXTENSION_ORIGIN='https://<deployed-origin>'
+npm.cmd run build:extension
+```
+
+The public unpacked ID stays the same. Loading the default localhost build on a deployed site means pairing, readiness and Start cannot work. This deployment is for testing only: Tasks 1–4 remain unchecked, and authenticated start/negative, overflow/renewal and capacity checks are unverified.
+
 ## Chrome extension development
 
-This is a **localhost development build with partial observation/delivery**, not a working proctor or student exam player. Readiness pairing collects no behavior or automatic updates. A validated active-attempt contact enables observation and best-effort delivery. Hosted ingestion is installed in development but integrated delivery remains unverified; do not create real monitored attempts or treat contact as delivery proof.
+This is a **development build with partial observation/delivery**, not a working proctor. Set `TORI_EXTENSION_ORIGIN` for a deployed host; the default build targets localhost. Readiness pairing collects no behavior or automatic updates. A validated active-attempt contact enables observation and best-effort delivery. Hosted ingestion is installed in development but integrated delivery remains unverified; do not create real monitored attempts or treat contact as delivery proof.
 
 1. Run `npm ci`, then `npm run build:extension` at the repository root. The build uses pinned esbuild and shared safe schemas, checks the stable public ID/permissions/version and rejects server/Supabase client dependencies in the bundle graph. Chrome API types are a development dependency only.
 2. In laptop Google Chrome, open `chrome://extensions`, turn on Developer mode and choose **Load unpacked**. Select the exact `apps/extension/dist` folder. Confirm ID `micnaegjnmkjgfgfamcnbhiakoibppba` and the Tori owl-face icon. No Web Store registration or fee is needed.
