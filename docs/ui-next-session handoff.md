@@ -6,7 +6,7 @@ Updated: 2026-11-30 (Asia/Singapore).
 
 Continue UI work in `C:\Users\Maxenne Acerden\.codex\worktrees\tori-main-ui\Tori` on `main`. Read AGENTS.md and the documentation guide before changes. `origin/monitoring` has been merged into this local `main`; the merge and follow-up fixes are not pushed to `origin/main`. Inspect worktree status before editing and do not overwrite the separate original checkout.
 
-Earlier UI commits pushed to `origin/main` include `c130038` (teacher and student dashboards), `fcf842d` (login password visibility), and `5c531f7` (teacher classroom restyle). Local merge commit `266fa85` and verification commit `396cd8b` are ahead of `origin/main`; the post-merge UI fixes described below are uncommitted. This handoff remains a local, untracked file and should be preserved.
+Earlier UI commits pushed to `origin/main` include `c130038` (teacher and student dashboards), `fcf842d` (login password visibility), and `5c531f7` (teacher classroom restyle). Local merge commit `266fa85`, verification commit `396cd8b` and post-merge UI fix commit `a8eec37` are ahead of `origin/main`. Nothing from this handoff has been pushed.
 
 ## Current UI
 
