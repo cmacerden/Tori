@@ -9,7 +9,7 @@ html = html.replace(oldEntry, '<a class="button button-small button-outline" hre
 html = html.replace('<span class="concept-label">Welcome page concept</span>', '<a href="/register">Create account</a><span class="concept-label">Exams in development</span>');
 html = html.replace("Account creation and exam monitoring aren't connected in this concept.", "The classroom views are previews. Account pages are connected; exam monitoring is still in development.");
 html = html.replaceAll('src="assets/', 'src="/welcome/assets/').replaceAll('href="assets/', 'href="/welcome/assets/');
-html = html.replace('href="styles.css"', 'href="/welcome/styles.css"').replace('src="app.js"', 'src="/welcome/app.js"');
+html = html.replace('href="styles.css', 'href="/welcome/styles.css').replace('src="app.js', 'src="/welcome/app.js');
 await writeFile(new URL("index.html", output), html);
 for (const asset of ["styles.css", "app.js", "assets/tori.svg", "assets/tori-face.svg"]) await copyFile(new URL(asset, source), new URL(asset, output));
 console.log("Existing welcome site prepared; Log in connects to /login.");
